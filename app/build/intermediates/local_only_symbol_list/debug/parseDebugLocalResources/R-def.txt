@@ -1,0 +1,21 @@
+R_DEF: Internal format may change without notice
+local
+color bg_primary
+color header_top
+color sw1_logo_background
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+drawable ic_nav_bible
+drawable ic_nav_live
+drawable ic_nav_media
+drawable ic_nav_songs
+drawable sw1_logo
+drawable transparent_splash_icon
+mipmap ic_launcher
+mipmap ic_launcher_round
+mipmap logo
+mipmap sw1_logo
+mipmap sw1_logo_foreground
+mipmap sw1_logo_round
+string app_name
+style Theme.SimpleWorship
