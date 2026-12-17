@@ -1,178 +1,242 @@
 [
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw1_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw1_logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw1_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw1_logo_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw1_logo_foreground.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw1_logo_foreground.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_ic_launcher_background.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\ic_launcher_background.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-mdpi_ic_launcher.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-mdpi\\ic_launcher.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw2_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw2_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-mdpi_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-mdpi\\logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_ic_nav_songs.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\ic_nav_songs.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_transparent_splash_icon.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\transparent_splash_icon.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw2_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw2_logo_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_ic_nav_bible.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\ic_nav_bible.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw1_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw1_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-mdpi_ic_launcher_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-mdpi\\ic_launcher_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_ic_launcher_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\ic_launcher_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw1_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw1_logo_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw1_logo_foreground.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw1_logo_foreground.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw2_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw2_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_ic_launcher_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\ic_launcher_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_ic_launcher_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw1_logo_foreground.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw1_logo_foreground.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw2_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw2_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw1_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw1_logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw1_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw1_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_ic_launcher_background.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\ic_launcher_background.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_sw1_logo_round.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\sw1_logo_round.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\ic_launcher.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_ic_launcher.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\ic_launcher.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-hdpi_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-hdpi\\logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw1_logo_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw1_logo_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_ic_launcher.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\ic_launcher.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw2_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw2_logo.webp"
     },
     {
-        "merged": "com.simpleworship.app-debug-58:/drawable-nodpi_sw1_logo.png.flat",
-        "source": "com.simpleworship.app-main-60:/drawable-nodpi/sw1_logo.png"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw1_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw1_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_ic_launcher.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\ic_launcher.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_sw1_logo.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\sw1_logo.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw1_logo_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw1_logo_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw2_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw2_logo_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_ic_launcher.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\ic_launcher.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable-nodpi_sw1_logo.png.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable-nodpi\\sw1_logo.png"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_sw2_logo_round.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\sw2_logo_round.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw1_logo_foreground.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw1_logo_foreground.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw1_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw1_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw1_logo_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw1_logo_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\ic_launcher.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_ic_launcher_foreground.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\ic_launcher_foreground.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw2_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw2_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_ic_nav_songs.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\ic_nav_songs.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_ic_launcher.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\ic_launcher.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw1_logo_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw1_logo_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw2_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw2_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_ic_launcher.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\ic_launcher.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_ic_launcher.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\ic_launcher.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_ic_launcher_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\ic_launcher_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw1_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw1_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw1_logo_foreground.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw1_logo_foreground.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw2_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw2_logo_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_sw1_logo_round.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\sw1_logo_round.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_ic_launcher_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw1_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw1_logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw1_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw1_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_ic_nav_live.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\ic_nav_live.xml"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-hdpi_ic_launcher.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-hdpi\\ic_launcher.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw1_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw1_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_ic_nav_media.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\ic_nav_media.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw1_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw1_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_ic_nav_live.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\ic_nav_live.xml"
+        "merged": "com.simpleworship.app-debug-58:/drawable-nodpi_sw2_logo.png.flat",
+        "source": "com.simpleworship.app-main-60:/drawable-nodpi/sw2_logo.png"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_sw1_logo.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\sw1_logo.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw1_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw1_logo_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw1_logo_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw1_logo_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_ic_launcher_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw1_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw1_logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_ic_launcher.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\ic_launcher.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-hdpi_ic_launcher_round.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-hdpi\\ic_launcher_round.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_ic_launcher_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw1_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw1_logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw2_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw2_logo.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\drawable_sw1_logo_background.xml.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\drawable\\sw1_logo_background.xml"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw1_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw1_logo_foreground.webp"
     },
     {
-        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_logo.webp.flat",
-        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.9\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\logo.webp"
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw2_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw2_logo_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_ic_launcher_foreground.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_sw1_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\sw1_logo_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxhdpi_ic_launcher_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxhdpi\\ic_launcher_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-anydpi-v26_sw2_logo.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-anydpi-v26\\sw2_logo.xml"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw2_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw2_logo_foreground.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_transparent_splash_icon.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\transparent_splash_icon.xml"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xhdpi_sw2_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xhdpi\\sw2_logo_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-xxxhdpi_sw1_logo_round.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-xxxhdpi\\sw1_logo_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable-nodpi_sw1_logo.png.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable-nodpi\\sw1_logo.png"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_ic_nav_bible.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\ic_nav_bible.xml"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_sw2_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\sw2_logo_foreground.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-mdpi_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-mdpi\\logo.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw1_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw1_logo.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_sw2_logo_foreground.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\sw2_logo_foreground.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\mipmap-hdpi_logo.webp.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\mipmap-hdpi\\logo.webp"
+    },
+    {
+        "merged": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-debug-58:\\drawable_ic_nav_media.xml.flat",
+        "source": "C:\\Users\\AM-5\\.gradle\\daemon\\8.13\\com.simpleworship.app-main-60:\\drawable\\ic_nav_media.xml"
     }
 ]

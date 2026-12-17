@@ -44,6 +44,7 @@ import com.simpleworship.app.ui.theme.AccentPurple
 import com.simpleworship.app.ui.theme.BorderSubtle
 import com.simpleworship.app.ui.theme.ConnectedGreen
 import com.simpleworship.app.ui.theme.LiveRed
+import com.simpleworship.app.ui.theme.OliveLimeOnPrimary
 import com.simpleworship.app.ui.theme.SurfaceCard
 import com.simpleworship.app.ui.theme.SurfaceElevated
 import com.simpleworship.app.ui.theme.TextSecondary
@@ -191,7 +192,8 @@ fun QrServerDialog(
                 Text(
                     text = if (isRunning) "Stop Server" else "Start Server",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+                    fontSize = 14.sp,
+                    color = OliveLimeOnPrimary
                 )
             }
         }

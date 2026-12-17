@@ -9,6 +9,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +20,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,7 +61,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,11 +78,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,21 +96,24 @@ import com.simpleworship.app.R
 import com.simpleworship.app.data.local.MediaItemEntity
 import com.simpleworship.app.data.model.DisplaySettings
 import com.simpleworship.app.data.model.FontStyleOption
+import com.simpleworship.app.data.model.LivePresentationState
 import com.simpleworship.app.data.model.MediaCategory
 import com.simpleworship.app.data.model.OutputResolution
 import com.simpleworship.app.data.model.TextPosition
 import com.simpleworship.app.ui.components.MediaBackgroundLayer
-import com.simpleworship.app.ui.theme.AccentCyan
-import com.simpleworship.app.ui.theme.AccentPurple
-import com.simpleworship.app.ui.theme.AccentPurpleGlow
-import com.simpleworship.app.ui.theme.AmbientBackgroundBrush
-import com.simpleworship.app.ui.theme.BorderActive
-import com.simpleworship.app.ui.theme.BorderSubtle
-import com.simpleworship.app.ui.theme.LiveRed
-import com.simpleworship.app.ui.theme.SurfaceCard
-import com.simpleworship.app.ui.theme.SurfaceElevated
-import com.simpleworship.app.ui.theme.TextPrimary
-import com.simpleworship.app.ui.theme.TextSecondary
+import com.simpleworship.app.ui.theme.DmSansFontFamily
+import com.simpleworship.app.ui.theme.JetBrainsMonoFontFamily
+import com.simpleworship.app.ui.theme.LiveRedBadge
+import com.simpleworship.app.ui.theme.OliveBgDark
+import com.simpleworship.app.ui.theme.OliveLimeOnPrimary
+import com.simpleworship.app.ui.theme.OliveLimePrimary
+import com.simpleworship.app.ui.theme.OliveOutlineVariant
+import com.simpleworship.app.ui.theme.OliveSurfaceContainer
+import com.simpleworship.app.ui.theme.OliveSurfaceHigh
+import com.simpleworship.app.ui.theme.OliveTextMuted
+import com.simpleworship.app.ui.theme.OliveTextPrimary
+import com.simpleworship.app.ui.theme.OliveTextSecondary
+import com.simpleworship.app.ui.theme.PlusJakartaFontFamily
 import kotlin.math.roundToInt
 
 private enum class MediaLibraryTab(val label: String) {
@@ -131,11 +146,17 @@ fun MediaScreen(
     onUpdateBackgroundDimmer: (Float) -> Unit,
     onUpdateAutoScaleText: (Boolean) -> Unit,
     onUpdateTransitionDuration: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    liveState: LivePresentationState = LivePresentationState(),
+    onPrevSlide: () -> Unit = {},
+    onNextSlide: () -> Unit = {},
+    onToggleClearText: () -> Unit = {},
+    onToggleBlackScreen: () -> Unit = {},
+    onToggleFreeze: () -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(MediaLibraryTab.BACKGROUND) }
     var showAddAlertDialog by remember { mutableStateOf(false) }
-    var showCustomColorDialog by remember { mutableStateOf(false) }
+    var showColorPickerDialog by remember { mutableStateOf(false) }
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -177,578 +198,127 @@ fun MediaScreen(
         }
     }
 
-    Column(
+    val effectiveAlertActive = isAlertActive || liveState.isAlertActive
+    val effectiveAlertText = activeAlertText.ifBlank { liveState.alertText }
+    val isTablet = LocalConfiguration.current.screenWidthDp.dp >= 600.dp
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
-            .padding(horizontal = 14.dp)
-            .padding(top = 8.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .background(OliveBgDark)
     ) {
-        // BAGIAN 1: MEDIA LIBRARY
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(SurfaceCard)
-                .border(1.dp, BorderSubtle, RoundedCornerShape(18.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Media Library",
-                    color = TextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Button(
-                    onClick = { launchImportForCurrentTab() },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentPurple),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                    modifier = Modifier.height(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Import",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-
-            // Segmented Pill Tab
+        if (isTablet) {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(SurfaceElevated)
-                    .border(1.dp, BorderSubtle, RoundedCornerShape(14.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    .fillMaxSize()
+                    .padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                MediaLibraryTab.entries.forEach { tab ->
-                    val active = tab == selectedTab
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (active) AccentPurple else Color.Transparent)
-                            .clickable { selectedTab = tab }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = tab.label,
-                            color = if (active) Color.White else TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
-                        )
-                    }
-                }
-            }
-
-            if (selectedTab == MediaLibraryTab.ALERT) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    filteredMedia.forEach { item ->
-                        val isCurrentlyShowing = isAlertActive && activeAlertText == item.uri
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    if (isCurrentlyShowing) AccentPurple.copy(alpha = 0.16f)
-                                    else SurfaceElevated
-                                )
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isCurrentlyShowing) BorderActive else BorderSubtle,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    if (isCurrentlyShowing) onDismissAlert() else onTriggerAlert(item.uri)
-                                }
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                tint = if (isCurrentlyShowing) Color(0xFFFACC15) else AccentPurpleGlow,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.name,
-                                    color = TextPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = item.uri,
-                                    color = TextSecondary,
-                                    fontSize = 11.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            if (isCurrentlyShowing) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(LiveRed)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = "ACTIVE",
-                                        color = Color.White,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.ExtraBold
-                                    )
-                                }
-                            } else if (!item.isBuiltIn) {
-                                IconButton(
-                                    onClick = { onDeleteMedia(item) },
-                                    modifier = Modifier.size(26.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = "Hapus Alert",
-                                        tint = LiveRed,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    DashedAddCard(
-                        label = "+ Tambah Template Alert",
-                        onClick = { showAddAlertDialog = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(44.dp)
-                    )
-                }
-            } else {
-                val gridCells: List<MediaItemEntity?> = filteredMedia + null
-                val rows = gridCells.chunked(3)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rows.forEach { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            rowItems.forEach { item ->
-                                if (item == null) {
-                                    DashedAddCard(
-                                        label = "+ Tambah",
-                                        onClick = { launchImportForCurrentTab() },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .aspectRatio(16f / 9f)
-                                    )
-                                } else {
-                                    val isActive = item.id == settings.activeBackgroundId
-                                    MediaThumbnailTile(
-                                        item = item,
-                                        isActive = isActive,
-                                        onClick = { onSelectBackground(item) },
-                                        onDelete = { onDeleteMedia(item) },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-                            repeat(3 - rowItems.size) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // BAGIAN 2: PENGATURAN TAMPILAN
-        SettingsSectionCard(title = "Pengaturan Tampilan") {
-            Text(
-                text = "Warna Teks",
-                color = TextSecondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                val swatches = listOf(
-                    0xFFFFFFFFL to "Putih",
-                    0xFFFACC15L to "Kuning",
-                    0xFF38BDF8L to "Biru Muda"
-                )
-                swatches.forEach { (hex, _) ->
-                    val selected = settings.textColorHex == hex
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(Color(hex.toInt()))
-                            .border(
-                                width = if (selected) 2.5.dp else 1.dp,
-                                color = if (selected) AccentPurpleGlow else BorderSubtle,
-                                shape = CircleShape
-                            )
-                            .clickable { onUpdateTextColor(hex) }
-                    )
-                }
-
-                val isCustomColor = swatches.none { it.first == settings.textColorHex }
-                Row(
+                Column(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (isCustomColor) AccentPurple.copy(alpha = 0.2f) else SurfaceElevated)
-                        .border(
-                            width = 1.dp,
-                            color = if (isCustomColor) BorderActive else BorderSubtle,
-                            shape = RoundedCornerShape(14.dp)
-                        )
-                        .clickable { showCustomColorDialog = true }
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        .weight(0.46f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ColorLens,
-                        contentDescription = null,
-                        tint = if (isCustomColor) Color(settings.textColorHex.toInt()) else TextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = "Custom",
-                        color = TextPrimary,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Ukuran Font (Pipe-style Gradient Slider)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Ukuran Font",
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${settings.fontSizeSp} sp",
-                    color = TextPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = "tnum")
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SmallStepButton(
-                    icon = Icons.Rounded.Remove,
-                    onClick = { onUpdateFontSize(settings.fontSizeSp - 2) }
-                )
-                PipeGradientSlider(
-                    value = settings.fontSizeSp.toFloat(),
-                    onValueChange = { onUpdateFontSize(it.roundToInt()) },
-                    valueRange = 18f..64f,
-                    modifier = Modifier.weight(1f)
-                )
-                SmallStepButton(
-                    icon = Icons.Rounded.Add,
-                    onClick = { onUpdateFontSize(settings.fontSizeSp + 2) }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Bentuk Font",
-                color = TextSecondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    FontStyleOption.SANS_SERIF_BOLD,
-                    FontStyleOption.SERIF_CLASSIC,
-                    FontStyleOption.CONDENSED
-                ).forEach { option ->
-                    val selected = settings.fontStyle == option
-                    FilterChipBox(
-                        label = option.label,
-                        selected = selected,
-                        onClick = { onUpdateFontStyle(option) }
+                    MediaLibrarySectionCard(
+                        selectedTab = selectedTab,
+                        onSelectTab = { selectedTab = it },
+                        filteredMedia = filteredMedia,
+                        activeBackgroundId = settings.activeBackgroundId,
+                        isAlertActive = effectiveAlertActive,
+                        activeAlertText = effectiveAlertText,
+                        onLaunchImport = { launchImportForCurrentTab() },
+                        onOpenAddAlert = { showAddAlertDialog = true },
+                        onSelectBackground = onSelectBackground,
+                        onTriggerAlert = onTriggerAlert,
+                        onDismissAlert = onDismissAlert,
+                        onDeleteMedia = onDeleteMedia
                     )
                 }
 
-                val customSelected = settings.fontStyle == FontStyleOption.CUSTOM_TTF
-                Row(
+                Column(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (customSelected) AccentPurple else SurfaceElevated)
-                        .border(
-                            1.dp,
-                            if (customSelected) BorderActive else BorderSubtle,
-                            RoundedCornerShape(10.dp)
-                        )
-                        .clickable {
+                        .weight(0.54f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    DisplaySettingsSectionCard(
+                        settings = settings,
+                        sampleText = liveState.currentText,
+                        onUpdateTextColor = onUpdateTextColor,
+                        onOpenColorPicker = { showColorPickerDialog = true },
+                        onUpdateFontSize = onUpdateFontSize,
+                        onUpdateFontStyle = onUpdateFontStyle,
+                        onLaunchFontPicker = {
                             fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "*/*"))
-                        }
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.FontDownload,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = if (customSelected && !settings.customFontName.isNullOrBlank()) {
-                            settings.customFontName
-                        } else {
-                            "+ Import TTF/OTF"
                         },
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = if (customSelected) FontWeight.SemiBold else FontWeight.Medium
+                        onUpdateTextPosition = onUpdateTextPosition,
+                        onUpdateDropShadow = onUpdateDropShadow,
+                        onUpdateBlackOutline = onUpdateBlackOutline
                     )
+
+                    OutputSettingsSectionCard(
+                        settings = settings,
+                        onUpdateOutputResolution = onUpdateOutputResolution,
+                        onUpdateBackgroundDimmer = onUpdateBackgroundDimmer,
+                        onUpdateAutoScaleText = onUpdateAutoScaleText,
+                        onUpdateTransitionDuration = onUpdateTransitionDuration
+                    )
+
+                    AboutAppSectionCard()
                 }
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "Posisi Teks",
-                color = TextSecondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Row(
+        } else {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceElevated)
-                    .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 8.dp, bottom = 104.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                TextPosition.entries.forEach { pos ->
-                    val selected = settings.textPosition == pos
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(if (selected) AccentPurple else Color.Transparent)
-                            .clickable { onUpdateTextPosition(pos) }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = pos.label,
-                            color = if (selected) Color.White else TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                        )
-                    }
-                }
-            }
+                MediaLibrarySectionCard(
+                    selectedTab = selectedTab,
+                    onSelectTab = { selectedTab = it },
+                    filteredMedia = filteredMedia,
+                    activeBackgroundId = settings.activeBackgroundId,
+                    isAlertActive = effectiveAlertActive,
+                    activeAlertText = effectiveAlertText,
+                    onLaunchImport = { launchImportForCurrentTab() },
+                    onOpenAddAlert = { showAddAlertDialog = true },
+                    onSelectBackground = onSelectBackground,
+                    onTriggerAlert = onTriggerAlert,
+                    onDismissAlert = onDismissAlert,
+                    onDeleteMedia = onDeleteMedia
+                )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onUpdateDropShadow(!settings.dropShadow) },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = settings.dropShadow,
-                    onCheckedChange = onUpdateDropShadow,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = AccentPurple,
-                        uncheckedColor = TextSecondary
-                    )
+                DisplaySettingsSectionCard(
+                    settings = settings,
+                    sampleText = liveState.currentText,
+                    onUpdateTextColor = onUpdateTextColor,
+                    onOpenColorPicker = { showColorPickerDialog = true },
+                    onUpdateFontSize = onUpdateFontSize,
+                    onUpdateFontStyle = onUpdateFontStyle,
+                    onLaunchFontPicker = {
+                        fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "*/*"))
+                    },
+                    onUpdateTextPosition = onUpdateTextPosition,
+                    onUpdateDropShadow = onUpdateDropShadow,
+                    onUpdateBlackOutline = onUpdateBlackOutline
                 )
-                Text(
-                    text = "Bayangan Teks (Drop Shadow)",
-                    color = TextPrimary,
-                    fontSize = 13.sp
-                )
-            }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onUpdateBlackOutline(!settings.blackOutline) },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = settings.blackOutline,
-                    onCheckedChange = onUpdateBlackOutline,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = AccentPurple,
-                        uncheckedColor = TextSecondary
-                    )
+                OutputSettingsSectionCard(
+                    settings = settings,
+                    onUpdateOutputResolution = onUpdateOutputResolution,
+                    onUpdateBackgroundDimmer = onUpdateBackgroundDimmer,
+                    onUpdateAutoScaleText = onUpdateAutoScaleText,
+                    onUpdateTransitionDuration = onUpdateTransitionDuration
                 )
-                Text(
-                    text = "Outline Hitam",
-                    color = TextPrimary,
-                    fontSize = 13.sp
-                )
-            }
-        }
 
-        // BAGIAN 3: PENGATURAN OUTPUT
-        SettingsSectionCard(title = "Pengaturan Output") {
-            SettingDropdownRow(
-                label = "Resolusi Output",
-                selectedText = settings.outputResolution.label,
-                options = OutputResolution.entries.map { it.label to it },
-                onSelect = onUpdateOutputResolution
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Dimmer Background (Pipe-style Gradient Slider)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Kecerahan / Dimmer Background",
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${(settings.backgroundDimmer * 100).roundToInt()}%",
-                    color = TextPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = "tnum")
-                )
-            }
-            PipeGradientSlider(
-                value = settings.backgroundDimmer,
-                onValueChange = onUpdateBackgroundDimmer,
-                valueRange = 0f..1f,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Auto-Scale Teks",
-                        color = TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "Menyesuaikan ukuran huruf otomatis untuk lirik panjang",
-                        color = TextSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-                Switch(
-                    checked = settings.autoScaleText,
-                    onCheckedChange = onUpdateAutoScaleText,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = AccentPurple
-                    )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            SettingDropdownRow(
-                label = "Durasi Transisi (Fade)",
-                selectedText = "${settings.transitionDurationMs}ms",
-                options = listOf(0, 300, 500).map { "${it}ms" to it },
-                onSelect = onUpdateTransitionDuration
-            )
-        }
-
-        // BAGIAN 4: TENTANG APLIKASI
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(SurfaceCard)
-                .border(1.dp, BorderSubtle, RoundedCornerShape(18.dp))
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(SurfaceElevated)
-                    .border(1.dp, BorderSubtle, RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.sw1_logo),
-                    contentDescription = "SW1",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(width = 56.dp, height = 32.dp)
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = "SimpleWorship",
-                    color = TextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Versi 1.0.0",
-                    color = AccentPurpleGlow,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    style = TextStyle(fontFeatureSettings = "tnum")
-                )
-                Text(
-                    text = "Aplikasi presentasi lirik lagu & ayat Alkitab dual-display 100% offline untuk pelayanan ibadah gereja.",
-                    color = TextSecondary,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
+                AboutAppSectionCard()
             }
         }
     }
@@ -763,22 +333,757 @@ fun MediaScreen(
         )
     }
 
-    if (showCustomColorDialog) {
-        CustomColorDialog(
+    if (showColorPickerDialog) {
+        FullColorPickerDialog(
             initialHex = settings.textColorHex,
             onSelectColor = {
                 onUpdateTextColor(it)
-                showCustomColorDialog = false
+                showColorPickerDialog = false
             },
-            onDismiss = { showCustomColorDialog = false }
+            onDismiss = { showColorPickerDialog = false }
         )
     }
 }
 
-/**
- * Custom Slider bergaya modern control panel (referensi Pipe):
- * Track tipis dengan gradien bersih & thumb bulat putih solid.
- */
+@Composable
+private fun MediaLibrarySectionCard(
+    selectedTab: MediaLibraryTab,
+    onSelectTab: (MediaLibraryTab) -> Unit,
+    filteredMedia: List<MediaItemEntity>,
+    activeBackgroundId: Long?,
+    isAlertActive: Boolean,
+    activeAlertText: String,
+    onLaunchImport: () -> Unit,
+    onOpenAddAlert: () -> Unit,
+    onSelectBackground: (MediaItemEntity) -> Unit,
+    onTriggerAlert: (String) -> Unit,
+    onDismissAlert: () -> Unit,
+    onDeleteMedia: (MediaItemEntity) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(OliveSurfaceContainer)
+            .border(1.dp, OliveOutlineVariant, RoundedCornerShape(24.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "MEDIA LIBRARY",
+                color = OliveTextSecondary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp
+            )
+            Button(
+                onClick = onLaunchImport,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OliveLimePrimary,
+                    contentColor = OliveLimeOnPrimary
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                modifier = Modifier.height(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    tint = OliveLimeOnPrimary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Import",
+                    color = OliveLimeOnPrimary,
+                    fontFamily = DmSansFontFamily,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(OliveSurfaceHigh)
+                .border(1.dp, OliveOutlineVariant, CircleShape)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            MediaLibraryTab.entries.forEach { tab ->
+                val active = tab == selectedTab
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(CircleShape)
+                        .background(if (active) OliveLimePrimary else Color.Transparent)
+                        .clickable { onSelectTab(tab) }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = tab.label,
+                        color = if (active) OliveLimeOnPrimary else OliveTextSecondary,
+                        fontFamily = DmSansFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
+            }
+        }
+
+        if (selectedTab == MediaLibraryTab.ALERT) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                filteredMedia.forEach { item ->
+                    val isCurrentlyShowing = isAlertActive && activeAlertText == item.uri
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                if (isCurrentlyShowing) OliveLimePrimary.copy(alpha = 0.16f)
+                                else OliveSurfaceHigh
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (isCurrentlyShowing) OliveLimePrimary else OliveOutlineVariant,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .clickable {
+                                if (isCurrentlyShowing) onDismissAlert() else onTriggerAlert(item.uri)
+                            }
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.NotificationsActive,
+                            contentDescription = null,
+                            tint = if (isCurrentlyShowing) OliveLimePrimary else OliveTextSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = item.name,
+                                color = OliveTextPrimary,
+                                fontFamily = PlusJakartaFontFamily,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = item.uri,
+                                color = OliveTextSecondary,
+                                fontFamily = DmSansFontFamily,
+                                fontSize = 11.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (isCurrentlyShowing) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(LiveRedBadge)
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = "ACTIVE",
+                                    color = Color.White,
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        } else if (!item.isBuiltIn) {
+                            IconButton(
+                                onClick = { onDeleteMedia(item) },
+                                modifier = Modifier.size(26.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DeleteOutline,
+                                    contentDescription = "Hapus Alert",
+                                    tint = LiveRedBadge,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                DashedAddCard(
+                    label = "+ Tambah Template Alert",
+                    onClick = onOpenAddAlert,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                )
+            }
+        } else {
+            val gridCells: List<MediaItemEntity?> = filteredMedia + null
+            val rows = gridCells.chunked(3)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                rows.forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowItems.forEach { item ->
+                            if (item == null) {
+                                DashedAddCard(
+                                    label = "+ Tambah",
+                                    onClick = onLaunchImport,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .aspectRatio(16f / 9f)
+                                )
+                            } else {
+                                val isActive = item.id == activeBackgroundId
+                                MediaThumbnailTile(
+                                    item = item,
+                                    isActive = isActive,
+                                    onClick = { onSelectBackground(item) },
+                                    onDelete = { onDeleteMedia(item) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        repeat(3 - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DisplaySettingsSectionCard(
+    settings: DisplaySettings,
+    sampleText: String,
+    onUpdateTextColor: (Long) -> Unit,
+    onOpenColorPicker: () -> Unit,
+    onUpdateFontSize: (Int) -> Unit,
+    onUpdateFontStyle: (FontStyleOption) -> Unit,
+    onLaunchFontPicker: () -> Unit,
+    onUpdateTextPosition: (TextPosition) -> Unit,
+    onUpdateDropShadow: (Boolean) -> Unit,
+    onUpdateBlackOutline: (Boolean) -> Unit
+) {
+    SettingsSectionCard(title = "Pengaturan Tampilan") {
+        Text(
+            text = "Warna Teks",
+            color = OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            val swatches = listOf(
+                0xFFFFFFFFL,
+                0xFFFACC15L,
+                0xFF38BDF8L
+            )
+            swatches.forEach { hex ->
+                val selected = settings.textColorHex == hex
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color(hex.toInt()))
+                        .border(
+                            width = if (selected) 2.5.dp else 1.dp,
+                            color = if (selected) OliveLimePrimary else OliveOutlineVariant,
+                            shape = CircleShape
+                        )
+                        .clickable { onUpdateTextColor(hex) }
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(OliveLimePrimary)
+                    .clickable(onClick = onOpenColorPicker)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(Color(settings.textColorHex.toInt()))
+                        .border(1.dp, OliveLimeOnPrimary, CircleShape)
+                )
+                Icon(
+                    imageVector = Icons.Rounded.ColorLens,
+                    contentDescription = null,
+                    tint = OliveLimeOnPrimary,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = "Color Picker",
+                    color = OliveLimeOnPrimary,
+                    fontFamily = DmSansFontFamily,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Ukuran Font",
+                color = OliveTextSecondary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = "${settings.fontSizeSp} sp",
+                color = OliveTextPrimary,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SmallStepButton(
+                icon = Icons.Rounded.Remove,
+                onClick = { onUpdateFontSize((settings.fontSizeSp - 2).coerceIn(18, 64)) }
+            )
+            PipeGradientSlider(
+                value = settings.fontSizeSp.toFloat(),
+                onValueChange = { onUpdateFontSize(it.roundToInt()) },
+                valueRange = 18f..64f,
+                modifier = Modifier.weight(1f)
+            )
+            SmallStepButton(
+                icon = Icons.Rounded.Add,
+                onClick = { onUpdateFontSize((settings.fontSizeSp + 2).coerceIn(18, 64)) }
+            )
+        }
+
+        FontLivePreviewBox(
+            settings = settings,
+            sampleText = sampleText
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "Bentuk Font",
+            color = OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                FontStyleOption.SANS_SERIF_BOLD,
+                FontStyleOption.SERIF_CLASSIC,
+                FontStyleOption.CONDENSED
+            ).forEach { option ->
+                val selected = settings.fontStyle == option
+                FilterChipBox(
+                    label = option.label,
+                    selected = selected,
+                    onClick = { onUpdateFontStyle(option) }
+                )
+            }
+
+            val customSelected = settings.fontStyle == FontStyleOption.CUSTOM_TTF
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(if (customSelected) OliveLimePrimary else OliveSurfaceHigh)
+                    .border(
+                        1.dp,
+                        if (customSelected) OliveLimePrimary else OliveOutlineVariant,
+                        CircleShape
+                    )
+                    .clickable(onClick = onLaunchFontPicker)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FontDownload,
+                    contentDescription = null,
+                    tint = if (customSelected) OliveLimeOnPrimary else OliveTextPrimary,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = if (customSelected && !settings.customFontName.isNullOrBlank()) {
+                        settings.customFontName
+                    } else {
+                        "+ Import TTF/OTF"
+                    },
+                    color = if (customSelected) OliveLimeOnPrimary else OliveTextPrimary,
+                    fontFamily = DmSansFontFamily,
+                    fontSize = 12.sp,
+                    fontWeight = if (customSelected) FontWeight.Bold else FontWeight.Medium
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = "Posisi Teks",
+            color = OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(OliveSurfaceHigh)
+                .border(1.dp, OliveOutlineVariant, CircleShape)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            TextPosition.entries.forEach { pos ->
+                val selected = settings.textPosition == pos
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(CircleShape)
+                        .background(if (selected) OliveLimePrimary else Color.Transparent)
+                        .clickable { onUpdateTextPosition(pos) }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = pos.label,
+                        color = if (selected) OliveLimeOnPrimary else OliveTextSecondary,
+                        fontFamily = DmSansFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onUpdateDropShadow(!settings.dropShadow) },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = settings.dropShadow,
+                onCheckedChange = onUpdateDropShadow,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = OliveLimePrimary,
+                    uncheckedColor = OliveTextSecondary,
+                    checkmarkColor = OliveLimeOnPrimary
+                )
+            )
+            Text(
+                text = "Bayangan Teks (Drop Shadow)",
+                color = OliveTextPrimary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 13.sp
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onUpdateBlackOutline(!settings.blackOutline) },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = settings.blackOutline,
+                onCheckedChange = onUpdateBlackOutline,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = OliveLimePrimary,
+                    uncheckedColor = OliveTextSecondary,
+                    checkmarkColor = OliveLimeOnPrimary
+                )
+            )
+            Text(
+                text = "Outline Hitam",
+                color = OliveTextPrimary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 13.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun FontLivePreviewBox(
+    settings: DisplaySettings,
+    sampleText: String
+) {
+    val previewFamily = remember(settings.fontStyle) {
+        when (settings.fontStyle) {
+            FontStyleOption.SANS_SERIF_BOLD -> PlusJakartaFontFamily
+            FontStyleOption.SERIF_CLASSIC -> FontFamily.Serif
+            FontStyleOption.CONDENSED -> JetBrainsMonoFontFamily
+            FontStyleOption.CUSTOM_TTF -> DmSansFontFamily
+        }
+    }
+    val previewWeight = remember(settings.fontStyle) {
+        when (settings.fontStyle) {
+            FontStyleOption.SANS_SERIF_BOLD -> FontWeight.Bold
+            FontStyleOption.CONDENSED -> FontWeight.SemiBold
+            else -> FontWeight.Medium
+        }
+    }
+    val previewTextColor = remember(settings.textColorHex) {
+        Color(settings.textColorHex.toInt())
+    }
+    val previewShadow = remember(settings.dropShadow, settings.blackOutline) {
+        when {
+            settings.dropShadow -> Shadow(
+                color = Color.Black.copy(alpha = 0.85f),
+                offset = Offset(2f, 4f),
+                blurRadius = 8f
+            )
+            settings.blackOutline -> Shadow(
+                color = Color.Black,
+                offset = Offset(1.5f, 1.5f),
+                blurRadius = 1.5f
+            )
+            else -> null
+        }
+    }
+    val displayedSample = remember(sampleText) {
+        sampleText.lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            ?.take(60)
+            ?.takeIf { it.isNotBlank() }
+            ?: "Kasih Setia-Mu Abadi"
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(OliveBgDark)
+            .border(1.dp, OliveOutlineVariant, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "PREVIEW FONT",
+                color = OliveTextSecondary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.6.sp
+            )
+            Text(
+                text = "${settings.fontSizeSp} sp • ${settings.fontStyle.label}",
+                color = OliveLimePrimary,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 68.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = displayedSample,
+                color = previewTextColor,
+                fontFamily = previewFamily,
+                fontWeight = previewWeight,
+                fontSize = settings.fontSizeSp.sp,
+                lineHeight = (settings.fontSizeSp * 1.2f).sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = TextStyle(shadow = previewShadow)
+            )
+        }
+    }
+}
+
+@Composable
+private fun OutputSettingsSectionCard(
+    settings: DisplaySettings,
+    onUpdateOutputResolution: (OutputResolution) -> Unit,
+    onUpdateBackgroundDimmer: (Float) -> Unit,
+    onUpdateAutoScaleText: (Boolean) -> Unit,
+    onUpdateTransitionDuration: (Int) -> Unit
+) {
+    SettingsSectionCard(title = "Pengaturan Output") {
+        SettingDropdownRow(
+            label = "Resolusi Output",
+            selectedText = settings.outputResolution.label,
+            options = OutputResolution.entries.map { it.label to it },
+            onSelect = onUpdateOutputResolution
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Kecerahan / Dimmer Background",
+                color = OliveTextSecondary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = "${(settings.backgroundDimmer * 100).roundToInt()}%",
+                color = OliveTextPrimary,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+        }
+        PipeGradientSlider(
+            value = settings.backgroundDimmer,
+            onValueChange = onUpdateBackgroundDimmer,
+            valueRange = 0f..1f,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Auto-Scale Teks",
+                    color = OliveTextPrimary,
+                    fontFamily = DmSansFontFamily,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Menyesuaikan ukuran huruf otomatis untuk lirik panjang",
+                    color = OliveTextSecondary,
+                    fontFamily = DmSansFontFamily,
+                    fontSize = 11.sp
+                )
+            }
+            Switch(
+                checked = settings.autoScaleText,
+                onCheckedChange = onUpdateAutoScaleText,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = OliveLimeOnPrimary,
+                    checkedTrackColor = OliveLimePrimary,
+                    uncheckedThumbColor = OliveTextMuted,
+                    uncheckedTrackColor = OliveSurfaceHigh
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        SettingDropdownRow(
+            label = "Durasi Transisi (Fade)",
+            selectedText = "${settings.transitionDurationMs}ms",
+            options = listOf(0, 300, 500).map { "${it}ms" to it },
+            onSelect = onUpdateTransitionDuration
+        )
+    }
+}
+
+@Composable
+private fun AboutAppSectionCard() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(OliveSurfaceContainer)
+            .border(1.dp, OliveOutlineVariant, RoundedCornerShape(24.dp))
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(OliveSurfaceHigh)
+                .border(1.dp, OliveOutlineVariant, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.sw2_logo),
+                contentDescription = "SW1",
+                contentScale = ContentScale.Fit
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = "SimpleWorship",
+                color = OliveTextPrimary,
+                fontFamily = PlusJakartaFontFamily,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Versi 1.0.1",
+                color = OliveLimePrimary,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+            Text(
+                text = "Aplikasi presentasi lirik lagu & ayat Alkitab dual-display 100% offline untuk pelayanan ibadah gereja.",
+                color = OliveTextSecondary,
+                fontFamily = DmSansFontFamily,
+                fontSize = 11.sp,
+                lineHeight = 16.sp
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PipeGradientSlider(
@@ -796,7 +1101,7 @@ private fun PipeGradientSlider(
         valueRange = valueRange,
         modifier = modifier,
         colors = SliderDefaults.colors(
-            thumbColor = Color.White,
+            thumbColor = OliveLimePrimary,
             activeTrackColor = Color.Transparent,
             inactiveTrackColor = Color.Transparent
         ),
@@ -805,8 +1110,8 @@ private fun PipeGradientSlider(
                 modifier = Modifier
                     .size(18.dp)
                     .shadow(4.dp, CircleShape)
-                    .background(Color.White, CircleShape)
-                    .border(2.dp, Color(0xFF1E1B2E), CircleShape)
+                    .background(OliveLimePrimary, CircleShape)
+                    .border(2.dp, OliveBgDark, CircleShape)
             )
         },
         track = {
@@ -818,23 +1123,20 @@ private fun PipeGradientSlider(
                 val trackHeight = size.height
                 val corner = CornerRadius(trackHeight / 2f, trackHeight / 2f)
 
-                // Inactive Track
                 drawRoundRect(
-                    color = Color(0xFF23232D),
+                    color = OliveSurfaceHigh,
                     topLeft = Offset.Zero,
                     size = size,
                     cornerRadius = corner
                 )
 
-                // Active Gradient Track
                 val activeWidth = size.width * fraction
                 if (activeWidth > 0f) {
                     drawRoundRect(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0xFF4F46E5),
-                                AccentPurpleGlow,
-                                AccentCyan
+                                OliveLimePrimary.copy(alpha = 0.75f),
+                                OliveLimePrimary
                             ),
                             startX = 0f,
                             endX = size.width
@@ -860,11 +1162,11 @@ private fun MediaThumbnailTile(
     Box(
         modifier = modifier
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .border(
                 width = if (isActive) 2.dp else 1.dp,
-                color = if (isActive) AccentPurpleGlow else BorderSubtle,
-                shape = RoundedCornerShape(10.dp)
+                color = if (isActive) OliveLimePrimary else OliveOutlineVariant,
+                shape = RoundedCornerShape(12.dp)
             )
             .clickable(onClick = onClick)
     ) {
@@ -891,15 +1193,16 @@ private fun MediaThumbnailTile(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(4.dp)
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(AccentPurple)
-                    .padding(horizontal = 5.dp, vertical = 1.dp)
+                    .clip(CircleShape)
+                    .background(OliveLimePrimary)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(
                     text = "ACTIVE",
-                    color = Color.White,
+                    color = OliveLimeOnPrimary,
+                    fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 8.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.Bold
                 )
             }
         } else if (!item.isBuiltIn) {
@@ -916,7 +1219,7 @@ private fun MediaThumbnailTile(
                 Icon(
                     imageVector = Icons.Rounded.DeleteOutline,
                     contentDescription = "Hapus",
-                    tint = LiveRed,
+                    tint = LiveRedBadge,
                     modifier = Modifier.size(12.dp)
                 )
             }
@@ -948,14 +1251,14 @@ private fun DashedAddCard(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRoundRect(
-                color = BorderSubtle,
-                cornerRadius = CornerRadius(10.dp.toPx(), 10.dp.toPx()),
+                color = OliveOutlineVariant,
+                cornerRadius = CornerRadius(12.dp.toPx(), 12.dp.toPx()),
                 style = Stroke(
                     width = 1.5.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
@@ -964,7 +1267,8 @@ private fun DashedAddCard(
         }
         Text(
             text = label,
-            color = TextSecondary,
+            color = OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -979,15 +1283,16 @@ private fun SettingsSectionCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(SurfaceCard)
-            .border(1.dp, BorderSubtle, RoundedCornerShape(18.dp))
-            .padding(14.dp),
+            .clip(RoundedCornerShape(24.dp))
+            .background(OliveSurfaceContainer)
+            .border(1.dp, OliveOutlineVariant, RoundedCornerShape(24.dp))
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = title,
-            color = TextPrimary,
+            color = OliveTextPrimary,
+            fontFamily = PlusJakartaFontFamily,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
         )
@@ -997,22 +1302,22 @@ private fun SettingsSectionCard(
 
 @Composable
 private fun SmallStepButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .size(32.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(SurfaceElevated)
-            .border(1.dp, BorderSubtle, RoundedCornerShape(10.dp))
+            .clip(CircleShape)
+            .background(OliveSurfaceHigh)
+            .border(1.dp, OliveOutlineVariant, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = OliveTextPrimary,
             modifier = Modifier.size(16.dp)
         )
     }
@@ -1026,21 +1331,22 @@ private fun FilterChipBox(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) AccentPurple else SurfaceElevated)
+            .clip(CircleShape)
+            .background(if (selected) OliveLimePrimary else OliveSurfaceHigh)
             .border(
                 1.dp,
-                if (selected) BorderActive else BorderSubtle,
-                RoundedCornerShape(10.dp)
+                if (selected) OliveLimePrimary else OliveOutlineVariant,
+                CircleShape
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
     ) {
         Text(
             text = label,
-            color = if (selected) Color.White else TextSecondary,
+            color = if (selected) OliveLimeOnPrimary else OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
             fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
         )
     }
 }
@@ -1057,7 +1363,8 @@ private fun <T> SettingDropdownRow(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = label,
-            color = TextSecondary,
+            color = OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium
         )
@@ -1065,35 +1372,36 @@ private fun <T> SettingDropdownRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceElevated)
-                    .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
+                    .clip(CircleShape)
+                    .background(OliveSurfaceHigh)
+                    .border(1.dp, OliveOutlineVariant, CircleShape)
                     .clickable { expanded = true }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = selectedText,
-                    color = TextPrimary,
+                    color = OliveTextPrimary,
+                    fontFamily = DmSansFontFamily,
                     fontSize = 13.sp,
                     style = TextStyle(fontFeatureSettings = "tnum")
                 )
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = null,
-                    tint = TextSecondary,
+                    tint = OliveTextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
             }
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                containerColor = SurfaceElevated
+                containerColor = OliveSurfaceHigh
             ) {
                 options.forEach { (optLabel, optValue) ->
                     DropdownMenuItem(
-                        text = { Text(optLabel, color = TextPrimary, fontSize = 13.sp) },
+                        text = { Text(optLabel, color = OliveTextPrimary, fontSize = 13.sp) },
                         onClick = {
                             expanded = false
                             onSelect(optValue)
@@ -1115,11 +1423,12 @@ private fun AddAlertTemplateDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SurfaceCard,
+        containerColor = OliveSurfaceContainer,
         title = {
             Text(
                 text = "Tambah Template Alert",
-                color = TextPrimary,
+                color = OliveTextPrimary,
+                fontFamily = PlusJakartaFontFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -1132,10 +1441,10 @@ private fun AddAlertTemplateDialog(
                     label = { Text("Nama Template") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentPurpleGlow,
-                        unfocusedBorderColor = BorderSubtle,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = OliveLimePrimary,
+                        unfocusedBorderColor = OliveOutlineVariant,
+                        focusedTextColor = OliveTextPrimary,
+                        unfocusedTextColor = OliveTextPrimary
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1146,10 +1455,10 @@ private fun AddAlertTemplateDialog(
                     minLines = 2,
                     maxLines = 4,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentPurpleGlow,
-                        unfocusedBorderColor = BorderSubtle,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = OliveLimePrimary,
+                        unfocusedBorderColor = OliveOutlineVariant,
+                        focusedTextColor = OliveTextPrimary,
+                        unfocusedTextColor = OliveTextPrimary
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1159,73 +1468,211 @@ private fun AddAlertTemplateDialog(
             Button(
                 onClick = { onSave(title, message) },
                 enabled = message.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentPurple)
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OliveLimePrimary,
+                    contentColor = OliveLimeOnPrimary
+                )
             ) {
-                Text("Simpan")
+                Text(
+                    text = "Simpan",
+                    color = OliveLimeOnPrimary,
+                    fontWeight = FontWeight.Bold
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = TextSecondary)
+                Text("Batal", color = OliveTextSecondary)
             }
         }
     )
 }
 
 @Composable
-private fun CustomColorDialog(
+private fun FullColorPickerDialog(
     initialHex: Long,
     onSelectColor: (Long) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val palette = listOf(
-        0xFFFFFFFFL, 0xFFFACC15L, 0xFF38BDF8L, 0xFFFDE68AL,
-        0xFFC084FCL, 0xFF4ADE80L, 0xFFFB7185L, 0xFFF97316L
-    )
+    val hsvInit = remember(initialHex) {
+        val androidColor = android.graphics.Color.argb(
+            255,
+            ((initialHex shr 16) and 0xFF).toInt(),
+            ((initialHex shr 8) and 0xFF).toInt(),
+            (initialHex and 0xFF).toInt()
+        )
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(androidColor, hsv)
+        hsv
+    }
+
+    var hue by remember { mutableFloatStateOf(hsvInit[0]) }
+    var saturation by remember { mutableFloatStateOf(hsvInit[1].coerceIn(0f, 1f)) }
+    var value by remember { mutableFloatStateOf(hsvInit[2].coerceIn(0f, 1f)) }
+
+    val pickedColorInt = remember(hue, saturation, value) {
+        android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, value))
+    }
+    val pickedComposeColor = remember(pickedColorInt) { Color(pickedColorInt) }
+
     var hexInput by remember {
-        mutableStateOf(String.format("#%06X", initialHex and 0xFFFFFFL))
+        mutableStateOf(String.format("#%06X", pickedColorInt and 0xFFFFFF))
+    }
+
+    LaunchedEffect(pickedColorInt) {
+        hexInput = String.format("#%06X", pickedColorInt and 0xFFFFFF)
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = SurfaceCard,
+        containerColor = OliveSurfaceContainer,
         title = {
-            Text(
-                text = "Pilih Warna Teks Custom",
-                color = TextPrimary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Color Picker Teks",
+                    color = OliveTextPrimary,
+                    fontFamily = PlusJakartaFontFamily,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(pickedComposeColor)
+                        .border(1.5.dp, OliveOutlineVariant, CircleShape)
+                )
+            }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                val pureHueColor = remember(hue) {
+                    Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(156.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, OliveOutlineVariant, RoundedCornerShape(14.dp))
+                        .pointerInput(hue) {
+                            detectTapGestures { offset ->
+                                saturation = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                value = (1f - (offset.y / size.height.coerceAtLeast(1))).coerceIn(0f, 1f)
+                            }
+                        }
+                        .pointerInput(hue) {
+                            detectDragGestures { change, _ ->
+                                change.consume()
+                                saturation = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                value = (1f - (change.position.y / size.height.coerceAtLeast(1))).coerceIn(0f, 1f)
+                            }
+                        }
                 ) {
-                    palette.forEach { hex ->
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(Color(hex.toInt()))
-                                .border(1.dp, BorderSubtle, CircleShape)
-                                .clickable {
-                                    hexInput = String.format("#%06X", hex and 0xFFFFFFL)
-                                }
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(Color.White, pureHueColor)
+                            )
+                        )
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black)
+                            )
+                        )
+                        val thumbX = saturation * size.width
+                        val thumbY = (1f - value) * size.height
+                        drawCircle(
+                            color = Color.Black,
+                            radius = 9.dp.toPx(),
+                            center = Offset(thumbX, thumbY),
+                            style = Stroke(width = 3.dp.toPx())
+                        )
+                        drawCircle(
+                            color = Color.White,
+                            radius = 7.5.dp.toPx(),
+                            center = Offset(thumbX, thumbY),
+                            style = Stroke(width = 2.dp.toPx())
                         )
                     }
                 }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Hue (${hue.roundToInt()}°)",
+                        color = OliveTextSecondary,
+                        fontFamily = DmSansFontFamily,
+                        fontSize = 11.sp
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(22.dp)
+                            .clip(CircleShape)
+                            .border(1.dp, OliveOutlineVariant, CircleShape)
+                            .pointerInput(Unit) {
+                                detectTapGestures { offset ->
+                                    hue = ((offset.x / size.width.coerceAtLeast(1)) * 360f).coerceIn(0f, 360f)
+                                }
+                            }
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, _ ->
+                                    change.consume()
+                                    hue = ((change.position.x / size.width.coerceAtLeast(1)) * 360f).coerceIn(0f, 360f)
+                                }
+                            }
+                    ) {
+                        val spectrum = remember {
+                            (0..360 step 30).map { deg ->
+                                Color(android.graphics.Color.HSVToColor(floatArrayOf(deg.toFloat(), 1f, 1f)))
+                            }
+                        }
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawRect(brush = Brush.horizontalGradient(colors = spectrum))
+                            val hx = (hue / 360f) * size.width
+                            drawCircle(
+                                color = Color.White,
+                                radius = 9.dp.toPx(),
+                                center = Offset(hx, size.height / 2f),
+                                style = Stroke(width = 2.5.dp.toPx())
+                            )
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = hexInput,
-                    onValueChange = { hexInput = it },
-                    label = { Text("Kode Hex (contoh #FFE082)") },
+                    onValueChange = { raw ->
+                        hexInput = raw
+                        val cleaned = raw.trim().removePrefix("#")
+                        if (cleaned.length == 6) {
+                            cleaned.toLongOrNull(16)?.let { rgb ->
+                                val c = android.graphics.Color.argb(
+                                    255,
+                                    ((rgb shr 16) and 0xFF).toInt(),
+                                    ((rgb shr 8) and 0xFF).toInt(),
+                                    (rgb and 0xFF).toInt()
+                                )
+                                val hsv = FloatArray(3)
+                                android.graphics.Color.colorToHSV(c, hsv)
+                                hue = hsv[0]
+                                saturation = hsv[1].coerceIn(0f, 1f)
+                                value = hsv[2].coerceIn(0f, 1f)
+                            }
+                        }
+                    },
+                    label = { Text("Kode Hex (#RRGGBB)") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentPurpleGlow,
-                        unfocusedBorderColor = BorderSubtle,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = OliveLimePrimary,
+                        unfocusedBorderColor = OliveOutlineVariant,
+                        focusedTextColor = OliveTextPrimary,
+                        unfocusedTextColor = OliveTextPrimary
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1236,19 +1683,29 @@ private fun CustomColorDialog(
                 onClick = {
                     val cleaned = hexInput.trim().removePrefix("#")
                     val parsed = cleaned.toLongOrNull(16)
-                    if (parsed != null) {
-                        val fullColor = if (cleaned.length <= 6) (0xFF000000L or parsed) else parsed
-                        onSelectColor(fullColor)
+                    val finalHex = if (parsed != null) {
+                        if (cleaned.length <= 6) (0xFF000000L or parsed) else parsed
+                    } else {
+                        (0xFF000000L or (pickedColorInt.toLong() and 0xFFFFFFL))
                     }
+                    onSelectColor(finalHex)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = AccentPurple)
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OliveLimePrimary,
+                    contentColor = OliveLimeOnPrimary
+                )
             ) {
-                Text("Terapkan")
+                Text(
+                    text = "Terapkan",
+                    color = OliveLimeOnPrimary,
+                    fontWeight = FontWeight.Bold
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = TextSecondary)
+                Text("Batal", color = OliveTextSecondary)
             }
         }
     )

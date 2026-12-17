@@ -38,7 +38,7 @@ class SettingsRepository(context: Context) {
             backgroundDimmer = prefs.getFloat("background_dimmer", 0.35f).coerceIn(0f, 1f),
             autoScaleText = prefs.getBoolean("auto_scale_text", true),
             transitionDurationMs = prefs.getInt("transition_duration_ms", 300),
-            setlistTitle = prefs.getString("setlist_title", "Ibadah Pagi") ?: "Ibadah Pagi",
+            setlistTitle = prefs.getString("setlist_title", "Setlist Ibadah") ?: "Setlist Ibadah",
             activeBackgroundId = prefs.getLong("active_background_id", 1L)
         )
     }

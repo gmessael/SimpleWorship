@@ -11,92 +11,183 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Obsidian Control Panel Palette (AntiSlopUI)
-val BgPrimary = Color(0xFF070709)
-val BgAmbientTop = Color(0xFF161326)
-val HeaderStart = Color(0xFF1A1530)
-val HeaderMid = Color(0xFF0E0C17)
-val HeaderEnd = Color(0xFF070709)
+// ============================================================================
+// SimpleWorship Olive Lime Stage — Official Design Tokens (design.md)
+// ============================================================================
 
-val SurfaceCard = Color(0xFF111116)
-val SurfaceElevated = Color(0xFF18181F)
-val SurfaceGlass = Color(0xE614141B)
-val BorderSubtle = Color(0xFF23232D)
-val BorderActive = Color(0xFF4C3F8C)
+// Primary & Secondary Accents
+val OliveLimePrimary = Color(0xFFB9E816)         // primary (#B9E816)
+val OliveLimePrimaryContainer = Color(0xFF9FCC0F)
+val OliveLimeOnPrimary = Color(0xFF141D0B)       // on-primary (#141D0B)
+val OliveWhiteSecondary = Color(0xFFFFFFFF)      // secondary (#FFFFFF)
+val OliveSageCard = Color(0xFFB5BEB0)            // sage-card (#B5BEB0)
 
-// Intentional Brand Accent (Restrained Violet -> Indigo -> Cyan)
-val AccentPurple = Color(0xFF6D5AE6)
-val AccentPurpleGlow = Color(0xFF8B7CFA)
-val AccentCyan = Color(0xFF38BDF8)
+// Olive Forest Surfaces & Containers
+val OliveBgDark = Color(0xFF141D0B)              // background / surface (#141D0B)
+val OliveSurfaceDim = Color(0xFF0F1608)          // surface-dim
+val OliveSurfaceLowest = Color(0xFF1A2410)       // surface-container-lowest
+val OliveSurfaceLow = Color(0xFF1E2814)          // surface-container-low
+val OliveSurfaceContainer = Color(0xFF222B18)    // surface-container (#222B18)
+val OliveSurfaceHigh = Color(0xFF2B351F)         // surface-container-high (#2B351F)
+val OliveSurfaceHighest = Color(0xFF364228)      // surface-container-highest (#364228)
 
-val LiveRed = Color(0xFFEF4444)
-val ConnectedGreen = Color(0xFF22C55E)
+// Borders & Text
+val OliveOutline = Color(0xFF7D8875)             // outline (#7D8875)
+val OliveOutlineVariant = Color(0xFF364228)      // outline-variant (#364228)
+val OliveTextPrimary = Color(0xFFFFFFFF)         // on-surface (#FFFFFF)
+val OliveTextSecondary = Color(0xFFA8B39F)       // on-surface-variant (#A8B39F)
+val OliveTextMuted = Color(0xFF7D8875)           // muted / outline
+
+// Semantic Status Colors
+val LiveRed = Color(0xFFFF6B6B)                  // error (#FF6B6B)
+val LiveRedBadge = Color(0xFFEF4444)
+val ConnectedGreen = Color(0xFFB9E816)           // success (#B9E816)
 val FreezeOrange = Color(0xFFF59E0B)
 
-val TextPrimary = Color(0xFFF4F4F6)
-val TextSecondary = Color(0xFF9CA3AF)
-val TextMuted = Color(0xFF6B7280)
+// Backward-Compatible Token Aliases (Agar screen lain tetap kompilasi selama migrasi)
+val BgPrimary = OliveBgDark
+val BgAmbientTop = OliveSurfaceLowest
+val HeaderStart = OliveSurfaceContainer
+val HeaderMid = OliveSurfaceLow
+val HeaderEnd = OliveBgDark
+
+val SurfaceCard = OliveSurfaceContainer
+val SurfaceElevated = OliveSurfaceHigh
+val SurfaceGlass = Color(0xF2222B18)
+val BorderSubtle = OliveOutlineVariant
+val BorderActive = OliveLimePrimary
+
+val AccentPurple = OliveLimePrimary
+val AccentPurpleGlow = OliveLimePrimary
+val AccentCyan = OliveWhiteSecondary
+
+val TextPrimary = OliveTextPrimary
+val TextSecondary = OliveTextSecondary
+val TextMuted = OliveTextMuted
 
 val AmbientBackgroundBrush = Brush.verticalGradient(
-    colors = listOf(BgAmbientTop, BgPrimary, BgPrimary)
+    colors = listOf(OliveSurfaceLowest, OliveBgDark, OliveBgDark)
 )
 
 val AccentGradientBrush = Brush.horizontalGradient(
-    colors = listOf(AccentPurple, AccentPurpleGlow, AccentCyan.copy(alpha = 0.85f))
+    colors = listOf(OliveLimePrimary, OliveLimePrimaryContainer)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = AccentPurple,
-    onPrimary = Color.White,
-    secondary = AccentCyan,
-    onSecondary = Color.Black,
-    background = BgPrimary,
-    onBackground = TextPrimary,
-    surface = SurfaceCard,
-    onSurface = TextPrimary,
-    surfaceVariant = SurfaceElevated,
-    onSurfaceVariant = TextSecondary,
-    outline = BorderSubtle,
+    primary = OliveLimePrimary,
+    onPrimary = OliveLimeOnPrimary,
+    primaryContainer = OliveLimePrimaryContainer,
+    onPrimaryContainer = OliveLimeOnPrimary,
+    secondary = OliveWhiteSecondary,
+    onSecondary = OliveLimeOnPrimary,
+    secondaryContainer = OliveSurfaceHigh,
+    onSecondaryContainer = Color(0xFFE8EFE2),
+    tertiary = Color(0xFFD6DDD2),
+    onTertiary = OliveLimeOnPrimary,
+    tertiaryContainer = OliveSurfaceHighest,
+    onTertiaryContainer = Color(0xFFE8EFE2),
+    background = OliveBgDark,
+    onBackground = OliveTextPrimary,
+    surface = OliveBgDark,
+    onSurface = OliveTextPrimary,
+    surfaceVariant = OliveSurfaceHigh,
+    onSurfaceVariant = OliveTextSecondary,
+    outline = OliveOutline,
+    outlineVariant = OliveOutlineVariant,
     error = LiveRed,
-    onError = Color.White
+    onError = Color(0xFF2B0909),
+    errorContainer = Color(0xFF4A1C1C),
+    onErrorContainer = Color(0xFFFFD6D6)
 )
 
-// Ganti FontFamily.Default dengan FontFamily(Font(R.font.inter_regular), ...) jika file font Inter sudah ada di res/font
-val InterFontFamily: FontFamily = FontFamily.Default
+// Ganti dengan FontFamily(Font(R.font.plus_jakarta_sans), ...) jika file font sudah ditambahkan ke res/font
+val PlusJakartaFontFamily: FontFamily = FontFamily.Default
+val DmSansFontFamily: FontFamily = FontFamily.Default
+val JetBrainsMonoFontFamily: FontFamily = FontFamily.Monospace
 
 private val AppTypography = Typography(
-    titleLarge = TextStyle(
-        fontFamily = InterFontFamily,
+    displayLarge = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
+        fontSize = 28.sp,
+        fontWeight = FontWeight.Bold,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.25).sp,
+        color = OliveTextPrimary
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
+        fontSize = 24.sp,
+        fontWeight = FontWeight.Bold,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.2).sp,
+        color = OliveTextPrimary
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.4).sp,
-        color = TextPrimary
+        lineHeight = 26.sp,
+        color = OliveTextPrimary
+    ),
+    titleLarge = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.SemiBold,
+        lineHeight = 24.sp,
+        color = OliveTextPrimary
     ),
     titleMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontSize = 15.sp,
+        fontFamily = PlusJakartaFontFamily,
+        fontSize = 16.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.2).sp,
-        color = TextPrimary
+        lineHeight = 22.sp,
+        color = OliveTextPrimary
     ),
     bodyLarge = TextStyle(
-        fontFamily = InterFontFamily,
-        fontSize = 15.sp,
+        fontFamily = DmSansFontFamily,
+        fontSize = 16.sp,
         fontWeight = FontWeight.Normal,
-        color = TextPrimary
+        lineHeight = 24.sp,
+        color = OliveTextPrimary
     ),
     bodyMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontSize = 13.sp,
+        fontFamily = DmSansFontFamily,
+        fontSize = 14.sp,
         fontWeight = FontWeight.Normal,
-        color = TextSecondary
+        lineHeight = 20.sp,
+        color = OliveTextSecondary
+    ),
+    bodySmall = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Normal,
+        lineHeight = 16.sp,
+        letterSpacing = 0.1.sp,
+        color = OliveTextSecondary
+    ),
+    labelLarge = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp,
+        color = OliveTextPrimary
     ),
     labelMedium = TextStyle(
-        fontFamily = InterFontFamily,
+        fontFamily = DmSansFontFamily,
         fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.1.sp,
-        color = TextPrimary
+        fontWeight = FontWeight.Medium,
+        lineHeight = 16.sp,
+        letterSpacing = 0.2.sp,
+        color = OliveTextPrimary
+    ),
+    labelSmall = TextStyle(
+        fontFamily = JetBrainsMonoFontFamily,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        lineHeight = 14.sp,
+        letterSpacing = 0.2.sp,
+        color = OliveTextSecondary
     )
 )
 

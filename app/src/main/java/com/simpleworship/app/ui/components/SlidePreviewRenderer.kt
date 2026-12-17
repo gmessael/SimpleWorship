@@ -181,9 +181,9 @@ fun SlideOutputCanvas(
                     .background(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0xEE3B0764),
-                                Color(0xEE7C3AED),
-                                Color(0xEE3B0764)
+                                Color(0xFFE30613),
+                                Color(0xFF30100),
+                                Color(0xFFB30613)
                             )
                         ),
                         shape = RoundedCornerShape((12f * previewScaleFactor).coerceAtLeast(6f).dp)

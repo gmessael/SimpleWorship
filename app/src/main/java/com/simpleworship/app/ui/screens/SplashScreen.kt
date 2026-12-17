@@ -63,7 +63,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgPrimary),
+            .background(Color(0xFFB9E816)),
         contentAlignment = Alignment.Center
     ) {
         // Subtle ambient center glow
@@ -73,7 +73,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF1A162B).copy(alpha = 0.55f),
+                            Color(0xFFB9E816).copy(alpha = 0.55f),
                             Color.Transparent
                         ),
                         radius = 520f
@@ -90,26 +90,26 @@ fun SplashScreen(onFinished: () -> Unit) {
             verticalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.sw1_logo),
+                painter = painterResource(id = R.drawable.sw2_logo),
                 contentDescription = "SimpleWorship Logo",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth(0.40f)
                     .wrapContentHeight()
             )
-            Spacer(modifier = Modifier.height(-40.dp))
+            Spacer(modifier = Modifier.height(-400.dp))
             Text(
                 text = "SIMPLEWORSHIP",
                 color = Color.White,
-                fontSize = 18.sp,
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 3.sp
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Dual-Display Worship Presentation",
-                color = TextSecondary,
-                fontSize = 12.sp,
+                color = Color.Black,
+                fontSize = 20.sp,
                 letterSpacing = 0.2.sp
             )
         }

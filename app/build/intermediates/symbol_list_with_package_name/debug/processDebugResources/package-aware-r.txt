@@ -98,12 +98,14 @@ color exo_styled_error_message_background
 color exo_white
 color exo_white_opacity_70
 color header_top
+color ic_launcher_background
 color notification_action_color_filter
 color notification_icon_bg_color
 color notification_material_background_media_default_color
 color primary_text_default_material_dark
 color secondary_text_default_material_dark
 color sw1_logo_background
+color sw2_logo_background
 color vector_tint_color
 color vector_tint_theme_color
 dimen compat_button_inset_horizontal_material
@@ -277,6 +279,7 @@ drawable notification_template_icon_low_bg
 drawable notification_tile_bg
 drawable notify_panel_notification_icon_bg
 drawable sw1_logo
+drawable sw2_logo
 drawable transparent_splash_icon
 font roboto_medium_numbers
 id accessibility_action_clickable_span
@@ -482,6 +485,9 @@ mipmap logo
 mipmap sw1_logo
 mipmap sw1_logo_foreground
 mipmap sw1_logo_round
+mipmap sw2_logo
+mipmap sw2_logo_foreground
+mipmap sw2_logo_round
 plurals exo_controls_fastforward_by_amount_description
 plurals exo_controls_rewind_by_amount_description
 string androidx_startup

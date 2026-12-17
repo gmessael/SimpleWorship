@@ -3,7 +3,7 @@
   <component name="EmulatorDisplays">
     <option name="displayStateByAvdFolder">
       <map>
-        <entry key="C:\Users\AM-5\.android\avd\Medium_Phone.avd">
+        <entry key="C:\Users\AM-5\.android\avd\Medium_Phone_2.avd">
           <value>
             <MultiDisplayState>
               <option name="displayDescriptors">
@@ -16,7 +16,7 @@
                 <PanelState>
                   <option name="splitPanel">
                     <SplitPanelState>
-                      <option name="proportion" value="0.49643492698669434" />
+                      <option name="proportion" value="0.4117647111415863" />
                       <option name="firstComponent">
                         <PanelState>
                           <option name="displayId" value="0" />

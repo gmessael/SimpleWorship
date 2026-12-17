@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -97,7 +98,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _statusBanner = MutableStateFlow<String?>(null)
     val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
 
-    // Bible Version Download States (dinamis dari bible.helloao.org)
+    // Bible Version Download & Import States
     private val _availableBibleVersions = MutableStateFlow(BibleVersionManager.availableVersions)
     val availableBibleVersions: StateFlow<List<BibleVersionInfo>> = _availableBibleVersions.asStateFlow()
 
@@ -186,24 +187,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.initialize()
 
-            // Jika database Alkitab masih kosong, otomatis muat dari assets/tb.json
-            if (repo.getBibleChapters("Kejadian").isEmpty()) {
-                runCatching {
-                    val rawJson = getApplication<Application>().assets
-                        .open("tb.json")
-                        .bufferedReader()
-                        .use { it.readText() }
-                    val count = repo.importBibleJson(rawJson)
-                    if (count > 0) {
-                        _activeBibleVersion.value = "tb"
-                        _statusBanner.value = "Alkitab TB siap ($count ayat offline)"
-                    }
-                }.onFailure { err ->
-                    _statusBanner.value = "Gagal memuat tb.json: ${err.localizedMessage}"
-                }
+            // Pastikan 66 kitab lengkap ter-load dari assets/tb.json jika belum ada atau sebelumnya terpotong
+            val existingBooks = repo.observeBibleBooks().first()
+            if (existingBooks.size < 66) {
+                loadBundledTbJson()
             }
 
-            loadBibleChapter(_selectedBook.value, _selectedChapter.value, _selectedVerseNum.value)
+            val updatedBooks = repo.observeBibleBooks().first()
+            val defaultBook = if (updatedBooks.contains(_selectedBook.value)) {
+                _selectedBook.value
+            } else {
+                updatedBooks.firstOrNull() ?: "Kejadian"
+            }
+            loadBibleChapter(defaultBook, _selectedChapter.value, _selectedVerseNum.value)
         }
         viewModelScope.launch {
             liveState.collect { state ->
@@ -217,6 +213,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         webServer.refreshNetworkUrl()
+    }
+
+    private suspend fun loadBundledTbJson() {
+        runCatching {
+            val rawJson = getApplication<Application>().assets
+                .open("tb.json")
+                .bufferedReader(Charsets.UTF_8)
+                .use { it.readText() }
+            val count = repo.importBibleJson(rawJson)
+            if (count > 0) {
+                _activeBibleVersion.value = "tb"
+                _statusBanner.value = "Alkitab TB siap ($count ayat offline)"
+            }
+        }.onFailure { err ->
+            _statusBanner.value = "Gagal memuat tb.json: ${err.localizedMessage}"
+        }
     }
 
     fun clearStatusBanner() {
@@ -408,7 +420,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (trimmed.isEmpty()) return
 
         viewModelScope.launch(Dispatchers.IO) {
-            val regex = Regex("^([1-3]?\\s*[A-Za-z]+)\\s*(\\d+)?(?::(\\d+))?$")
+            val regex = Regex("^([1-3]?\\s*[A-Za-z-]+)\\s*(\\d+)?(?::(\\d+))?$")
             val match = regex.find(trimmed)
             if (match != null) {
                 val bookQuery = match.groupValues[1].trim()
@@ -479,6 +491,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _statusBanner.value = "${first.bookName} ${first.chapter}:${first.verse} tampil Live"
     }
 
+    fun importBibleJsonFromUri(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val fileName = queryFileName(uri) ?: "custom_bible.json"
+                val code = fileName.substringBeforeLast('.')
+                    .lowercase()
+                    .replace("[^a-z0-9_-]".toRegex(), "_")
+                    .ifBlank { "custom" }
+
+                val rawJson = app.contentResolver.openInputStream(uri)
+                    ?.bufferedReader(Charsets.UTF_8)
+                    ?.use { it.readText() }
+                    ?: error("Tidak dapat membaca file JSON")
+
+                val count = repo.importBibleJson(rawJson)
+                if (count > 0) {
+                    val savedFile = BibleVersionManager.getLocalJsonFile(app, code)
+                    savedFile.writeText(rawJson, Charsets.UTF_8)
+                    _downloadedBibleVersions.value = BibleVersionManager.getDownloadedVersionCodes(app)
+                    _activeBibleVersion.value = code
+
+                    val booksAfter = repo.observeBibleBooks().first()
+                    val targetBook = if (booksAfter.contains(_selectedBook.value)) {
+                        _selectedBook.value
+                    } else {
+                        booksAfter.firstOrNull() ?: "Kejadian"
+                    }
+                    loadBibleChapter(targetBook, 1, 1)
+                    _statusBanner.value = "Berhasil impor $fileName ($count ayat)"
+                } else {
+                    _statusBanner.value = "Format JSON tidak dikenali atau ayat kosong"
+                }
+            }.onFailure { err ->
+                _statusBanner.value = "Gagal impor JSON: ${err.localizedMessage ?: "error"}"
+            }
+        }
+    }
+
     fun selectOrDownloadBibleVersion(versionCode: String) {
         val code = versionCode.lowercase()
         val localFile = BibleVersionManager.getLocalJsonFile(app, code)
@@ -486,6 +536,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             if (localFile.exists() && localFile.length() > 0L) {
                 loadLocalBibleVersionFile(code, localFile)
+                return@launch
+            }
+
+            if (code == "tb") {
+                loadBundledTbJson()
+                val booksAfter = repo.observeBibleBooks().first()
+                val targetBook = if (booksAfter.contains(_selectedBook.value)) {
+                    _selectedBook.value
+                } else {
+                    booksAfter.firstOrNull() ?: "Kejadian"
+                }
+                loadBibleChapter(targetBook, _selectedChapter.value, _selectedVerseNum.value)
                 return@launch
             }
 
@@ -523,7 +585,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun loadLocalBibleVersionFile(versionCode: String, file: File) {
         runCatching {
-            val rawJson = file.readText()
+            val rawJson = file.readText(Charsets.UTF_8)
             val count = repo.importBibleJson(rawJson)
             if (count > 0) {
                 _activeBibleVersion.value = versionCode

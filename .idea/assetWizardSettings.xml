@@ -79,8 +79,8 @@
                                             <option name="values">
                                               <map>
                                                 <entry key="color" value="000000" />
-                                                <entry key="imagePath" value="D:\Work\SimpleWorship.png" />
-                                                <entry key="scalingPercent" value="50" />
+                                                <entry key="imagePath" value="D:\SimpleWorshipUI\sw2_logo.png" />
+                                                <entry key="scalingPercent" value="83" />
                                                 <entry key="trimmed" value="true" />
                                               </map>
                                             </option>
@@ -158,8 +158,8 @@
                                   <option name="values">
                                     <map>
                                       <entry key="backgroundAssetType" value="COLOR" />
-                                      <entry key="backgroundColor" value="131212" />
-                                      <entry key="outputName" value="sw1_logo" />
+                                      <entry key="backgroundColor" value="b8e616" />
+                                      <entry key="outputName" value="sw2_logo" />
                                     </map>
                                   </option>
                                 </PersistentState>
