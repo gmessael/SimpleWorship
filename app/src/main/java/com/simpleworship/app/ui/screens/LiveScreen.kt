@@ -1898,9 +1898,22 @@ private fun SelectBackgroundBottomSheet(
     onSelect: (MediaItemEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val visualMedia = remember(mediaItems) {
-        mediaItems.filter { it.type == "IMAGE" || it.type == "VIDEO" }
+    val imageItems = remember(mediaItems) {
+        mediaItems.filter { it.type == "IMAGE" }
     }
+    val videoItems = remember(mediaItems) {
+        mediaItems.filter { it.type == "VIDEO" }
+    }
+
+    // Default langsung ke tab yang sesuai dengan background aktif saat ini
+    val initialTab = remember(mediaItems, activeBackgroundId) {
+        val activeType = mediaItems.firstOrNull { it.id == activeBackgroundId }?.type
+        if (activeType == "VIDEO") MediaCategory.VIDEO else MediaCategory.IMAGE
+    }
+    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
+
+    val displayedItems = if (selectedTab == MediaCategory.IMAGE) imageItems else videoItems
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = OliveSurfaceContainer
@@ -1918,17 +1931,48 @@ private fun SelectBackgroundBottomSheet(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
+
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (visualMedia.isEmpty()) {
+            // Segmented Tab Switch: Gambar | Video
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(CircleShape)
+                    .background(OliveSurfaceHigh)
+                    .border(1.dp, OliveOutlineVariant, CircleShape)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                BackgroundTabButton(
+                    label = "Gambar (${imageItems.size})",
+                    isSelected = selectedTab == MediaCategory.IMAGE,
+                    onClick = { selectedTab = MediaCategory.IMAGE },
+                    modifier = Modifier.weight(1f)
+                )
+                BackgroundTabButton(
+                    label = "Video (${videoItems.size})",
+                    isSelected = selectedTab == MediaCategory.VIDEO,
+                    onClick = { selectedTab = MediaCategory.VIDEO },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            if (displayedItems.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(140.dp),
+                        .height(160.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Belum ada background media. Tambahkan di tab Media.",
+                        text = if (selectedTab == MediaCategory.IMAGE) {
+                            "Belum ada background gambar. Tambahkan di tab Media."
+                        } else {
+                            "Belum ada background video. Tambahkan di tab Media."
+                        },
                         color = OliveTextSecondary,
                         fontSize = 13.sp
                     )
@@ -1940,7 +1984,10 @@ private fun SelectBackgroundBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.height(260.dp)
                 ) {
-                    items(visualMedia) { item ->
+                    items(
+                        items = displayedItems,
+                        key = { it.id }
+                    ) { item ->
                         val isActive = item.id == activeBackgroundId
                         Box(
                             modifier = Modifier
@@ -1959,6 +2006,27 @@ private fun SelectBackgroundBottomSheet(
                                 enableVideoPlayback = false,
                                 modifier = Modifier.fillMaxSize()
                             )
+
+                            // Badge kecil khusus di tab Video
+                            if (item.type == "VIDEO") {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(4.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.7f))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = "VIDEO",
+                                        color = OliveLimePrimary,
+                                        fontFamily = JetBrainsMonoFontFamily,
+                                        fontSize = 8.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+
                             Box(
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
@@ -1979,6 +2047,32 @@ private fun SelectBackgroundBottomSheet(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BackgroundTabButton(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(36.dp)
+            .clip(CircleShape)
+            .background(if (isSelected) OliveLimePrimary else Color.Transparent)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (isSelected) OliveLimeOnPrimary else OliveTextSecondary,
+            fontFamily = DmSansFontFamily,
+            fontSize = 12.sp,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
     }
 }
 
@@ -2165,7 +2259,7 @@ private fun QuickAlertDialog(
                     contentColor = OliveLimeOnPrimary
                 )
             ) {
-                Text("Tampilkan", color = OliveLimePrimary, fontWeight = FontWeight.Bold)
+                Text("Tampilkan", color = OliveLimeOnPrimary, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

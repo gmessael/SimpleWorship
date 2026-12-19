@@ -67,6 +67,9 @@ import com.simpleworship.app.data.model.TextPosition
 import java.io.File
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import coil.decode.VideoFrameDecoder
+import coil.request.ImageRequest
+import coil.request.videoFrameMillis
 
 @Composable
 fun SlideOutputCanvas(
@@ -182,7 +185,7 @@ fun SlideOutputCanvas(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
                                 Color(0xFFE30613),
-                                Color(0xFF30100),
+                                Color(0xFF301000),
                                 Color(0xFFB30613)
                             )
                         ),
@@ -220,6 +223,8 @@ fun MediaBackgroundLayer(
     enableVideoPlayback: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+
     when {
         uri.startsWith("builtin://") -> {
             BuiltInWorshipBackground(id = uri, modifier = modifier)
@@ -228,9 +233,16 @@ fun MediaBackgroundLayer(
             LoopingVideoBackground(uri = uri, modifier = modifier)
         }
         mediaType == MediaCategory.VIDEO -> {
-            // Static thumbnail fallback if video playback disabled
+            val videoThumbRequest = remember(uri, context) {
+                ImageRequest.Builder(context)
+                    .data(uri)
+                    .decoderFactory(VideoFrameDecoder.Factory())
+                    .videoFrameMillis(0L) // ambil frame awal / thumbnail bawaan video
+                    .crossfade(false)
+                    .build()
+            }
             AsyncImage(
-                model = uri,
+                model = videoThumbRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = modifier
