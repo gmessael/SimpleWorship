@@ -1,0 +1,80 @@
+name: Build & Release Debug APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Tag rilis (contoh: v1.0.1-debug)"
+        required: true
+      notes:
+        description: "Ringkasan perubahan (opsional)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Grant gradlew permission
+        run: chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Generate SHA-256 checksum
+        run: |
+          for f in app/build/outputs/apk/debug/*.apk; do
+            sha256sum "$f" > "${f}.sha256"
+          done
+
+      - name: Build release notes
+        id: notes
+        run: |
+          if [ -n "${{ inputs.notes }}" ]; then
+            {
+              echo "body<<EOF"
+              echo "${{ inputs.notes }}"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+            RANGE="${PREV_TAG:+${PREV_TAG}..}HEAD"
+            {
+              echo "body<<EOF"
+              echo "Debug APK build otomatis untuk SimpleWorship."
+              echo ""
+              echo "### Perubahan"
+              git log --pretty=format:"- %s (%h)" $RANGE
+              echo ""
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name }}
+          name: SimpleWorship ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name }} (Debug)
+          body: ${{ steps.notes.outputs.body }}
+          draft: false
+          prerelease: true
+          files: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/*.sha256
