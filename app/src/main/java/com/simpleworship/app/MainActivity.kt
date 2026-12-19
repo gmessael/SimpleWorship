@@ -96,6 +96,7 @@ import com.simpleworship.app.data.model.LivePresentationState
 import com.simpleworship.app.data.model.MediaCategory
 import com.simpleworship.app.ui.MainTab
 import com.simpleworship.app.ui.MainViewModel
+import com.simpleworship.app.ui.components.BackgroundPickerBottomSheet
 import com.simpleworship.app.ui.components.MediaBackgroundLayer
 import com.simpleworship.app.ui.components.QrServerDialog
 import com.simpleworship.app.ui.components.SlideOutputCanvas
@@ -327,94 +328,17 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
             onDismiss = { showQrDialog = false }
         )
     }
-
     if (showBackgroundSheet) {
-        val visualMedia = remember(mediaItems) {
-            mediaItems.filter { it.type == "IMAGE" || it.type == "VIDEO" }
+            BackgroundPickerBottomSheet(
+                mediaItems = mediaItems,
+                activeBackgroundId = liveState.displaySettings.activeBackgroundId,
+                onSelect = { item ->
+                    viewModel.selectActiveBackground(item)
+                    showBackgroundSheet = false
+                },
+                onDismiss = { showBackgroundSheet = false }
+            )
         }
-        ModalBottomSheet(
-            onDismissRequest = { showBackgroundSheet = false },
-            containerColor = OliveSurfaceContainer
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp)
-            ) {
-                Text(
-                    text = "Pilih Background Aktif",
-                    color = OliveTextPrimary,
-                    fontFamily = PlusJakartaFontFamily,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                if (visualMedia.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Belum ada background media. Tambahkan di tab Media.",
-                            color = OliveTextSecondary,
-                            fontSize = 13.sp
-                        )
-                    }
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(3),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.height(240.dp)
-                    ) {
-                        items(visualMedia) { item ->
-                            val isActive = item.id == liveState.displaySettings.activeBackgroundId
-                            Box(
-                                modifier = Modifier
-                                    .aspectRatio(16f / 9f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .border(
-                                        width = if (isActive) 2.dp else 1.dp,
-                                        color = if (isActive) OliveLimePrimary else OliveOutlineVariant,
-                                        shape = RoundedCornerShape(12.dp)
-                                    )
-                                    .clickable {
-                                        viewModel.selectActiveBackground(item)
-                                        showBackgroundSheet = false
-                                    }
-                            ) {
-                                MediaBackgroundLayer(
-                                    uri = item.uri,
-                                    mediaType = if (item.type == "VIDEO") MediaCategory.VIDEO else MediaCategory.IMAGE,
-                                    enableVideoPlayback = false,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomStart)
-                                        .fillMaxWidth()
-                                        .background(Color.Black.copy(alpha = 0.65f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = item.name,
-                                        color = Color.White,
-                                        fontSize = 10.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 
     if (showAlertDialog) {
         AlertDialog(

@@ -25,9 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -90,8 +87,7 @@ import com.simpleworship.app.data.local.SetlistItemEntity
 import com.simpleworship.app.data.local.SlideCodec
 import com.simpleworship.app.data.local.SongEntity
 import com.simpleworship.app.data.model.LivePresentationState
-import com.simpleworship.app.data.model.MediaCategory
-import com.simpleworship.app.ui.components.MediaBackgroundLayer
+import com.simpleworship.app.ui.components.BackgroundPickerBottomSheet
 import com.simpleworship.app.ui.components.SlideOutputCanvas
 import com.simpleworship.app.ui.theme.DmSansFontFamily
 import com.simpleworship.app.ui.theme.FreezeOrange
@@ -295,7 +291,7 @@ fun LiveScreen(
     }
 
     if (showBackgroundSheet) {
-        SelectBackgroundBottomSheet(
+        BackgroundPickerBottomSheet(
             mediaItems = mediaItems,
             activeBackgroundId = liveState.displaySettings.activeBackgroundId,
             onSelect = { item ->
@@ -785,6 +781,7 @@ private fun LiveScreenMobileLayout(
         }
     }
 }
+
 @Composable
 fun TabletLiveOutputCard(
     liveState: LivePresentationState,
@@ -1033,6 +1030,7 @@ private fun TabletMasterPadItem(
         )
     }
 }
+
 @Composable
 private fun LiveScreenTabletLayout(
     liveState: LivePresentationState,
@@ -1887,192 +1885,6 @@ private fun AddSongToSetlistBottomSheet(
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SelectBackgroundBottomSheet(
-    mediaItems: List<MediaItemEntity>,
-    activeBackgroundId: Long,
-    onSelect: (MediaItemEntity) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val imageItems = remember(mediaItems) {
-        mediaItems.filter { it.type == "IMAGE" }
-    }
-    val videoItems = remember(mediaItems) {
-        mediaItems.filter { it.type == "VIDEO" }
-    }
-
-    // Default langsung ke tab yang sesuai dengan background aktif saat ini
-    val initialTab = remember(mediaItems, activeBackgroundId) {
-        val activeType = mediaItems.firstOrNull { it.id == activeBackgroundId }?.type
-        if (activeType == "VIDEO") MediaCategory.VIDEO else MediaCategory.IMAGE
-    }
-    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
-
-    val displayedItems = if (selectedTab == MediaCategory.IMAGE) imageItems else videoItems
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = OliveSurfaceContainer
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            Text(
-                text = "Pilih Background Aktif",
-                color = OliveTextPrimary,
-                fontFamily = PlusJakartaFontFamily,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Segmented Tab Switch: Gambar | Video
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(CircleShape)
-                    .background(OliveSurfaceHigh)
-                    .border(1.dp, OliveOutlineVariant, CircleShape)
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                BackgroundTabButton(
-                    label = "Gambar (${imageItems.size})",
-                    isSelected = selectedTab == MediaCategory.IMAGE,
-                    onClick = { selectedTab = MediaCategory.IMAGE },
-                    modifier = Modifier.weight(1f)
-                )
-                BackgroundTabButton(
-                    label = "Video (${videoItems.size})",
-                    isSelected = selectedTab == MediaCategory.VIDEO,
-                    onClick = { selectedTab = MediaCategory.VIDEO },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            if (displayedItems.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (selectedTab == MediaCategory.IMAGE) {
-                            "Belum ada background gambar. Tambahkan di tab Media."
-                        } else {
-                            "Belum ada background video. Tambahkan di tab Media."
-                        },
-                        color = OliveTextSecondary,
-                        fontSize = 13.sp
-                    )
-                }
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.height(260.dp)
-                ) {
-                    items(
-                        items = displayedItems,
-                        key = { it.id }
-                    ) { item ->
-                        val isActive = item.id == activeBackgroundId
-                        Box(
-                            modifier = Modifier
-                                .aspectRatio(16f / 9f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .border(
-                                    width = if (isActive) 2.dp else 1.dp,
-                                    color = if (isActive) OliveLimePrimary else OliveOutlineVariant,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                .clickable { onSelect(item) }
-                        ) {
-                            MediaBackgroundLayer(
-                                uri = item.uri,
-                                mediaType = if (item.type == "VIDEO") MediaCategory.VIDEO else MediaCategory.IMAGE,
-                                enableVideoPlayback = false,
-                                modifier = Modifier.fillMaxSize()
-                            )
-
-                            // Badge kecil khusus di tab Video
-                            if (item.type == "VIDEO") {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(4.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.7f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = "VIDEO",
-                                        color = OliveLimePrimary,
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        fontSize = 8.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .fillMaxWidth()
-                                    .background(Color.Black.copy(alpha = 0.65f))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = item.name,
-                                    color = Color.White,
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackgroundTabButton(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(36.dp)
-            .clip(CircleShape)
-            .background(if (isSelected) OliveLimePrimary else Color.Transparent)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            color = if (isSelected) OliveLimeOnPrimary else OliveTextSecondary,
-            fontFamily = DmSansFontFamily,
-            fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1
-        )
     }
 }
 

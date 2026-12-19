@@ -101,7 +101,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             Text(
                 text = "SIMPLEWORSHIP",
                 color = Color.White,
-                fontSize = 28.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 3.sp
             )
@@ -109,7 +109,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             Text(
                 text = "Dual-Display Worship Presentation",
                 color = Color.Black,
-                fontSize = 20.sp,
+                fontSize = 14.sp,
                 letterSpacing = 0.2.sp
             )
         }
