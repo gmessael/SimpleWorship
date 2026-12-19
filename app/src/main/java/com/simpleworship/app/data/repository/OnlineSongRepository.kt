@@ -16,20 +16,26 @@ data class OnlineSongResult(
 
 object OnlineSongRepository {
 
+    private val timestampRegex = Regex("""\[?\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]?\s*""")
+
     /**
      * Mencari lirik lagu via LRCLIB API (gratis, tanpa API key).
-     * Otomatis memprioritaskan hasil yang memiliki plainLyrics.
+     * Memprioritaskan plainLyrics, lalu fallback ke syncedLyrics yang dibersihkan timestamp-nya.
      */
     suspend fun searchSongs(query: String): Result<List<OnlineSongResult>> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+                val trimmedQuery = query.trim()
+                require(trimmedQuery.isNotEmpty()) { "Kata kunci pencarian kosong" }
+
+                val encoded = URLEncoder.encode(trimmedQuery, "UTF-8")
                 val url = URL("https://lrclib.net/api/search?q=$encoded")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                    setRequestProperty("User-Agent", "SimpleWorship/1.0")
+                    connectTimeout = 12000
+                    readTimeout = 12000
+                    setRequestProperty("User-Agent", "SimpleWorship/1.0 (Android; +https://github.com/gmessael/SimpleWorship)")
+                    setRequestProperty("Accept", "application/json")
                 }
 
                 try {
@@ -37,21 +43,29 @@ object OnlineSongRepository {
                     if (code !in 200..299) {
                         error("Server mengembalikan kode $code")
                     }
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                     val array = JSONArray(body)
                     val results = mutableListOf<OnlineSongResult>()
 
                     for (i in 0 until array.length()) {
                         val obj = array.optJSONObject(i) ?: continue
+                        if (obj.optBoolean("instrumental", false)) continue
+
                         val plainLyrics = obj.optString("plainLyrics", "").trim()
-                        if (plainLyrics.isBlank()) continue
+                        val resolvedLyrics = if (plainLyrics.isNotBlank()) {
+                            plainLyrics
+                        } else {
+                            stripSyncedTimestamps(obj.optString("syncedLyrics", ""))
+                        }
+
+                        if (resolvedLyrics.isBlank()) continue
 
                         results.add(
                             OnlineSongResult(
                                 id = obj.optLong("id", i.toLong()),
                                 title = obj.optString("trackName", "Tanpa Judul").trim(),
                                 artist = obj.optString("artistName", "Unknown").trim(),
-                                lyrics = plainLyrics
+                                lyrics = resolvedLyrics
                             )
                         )
                     }
@@ -62,6 +76,16 @@ object OnlineSongRepository {
             }
         }
 
+    private fun stripSyncedTimestamps(synced: String): String {
+        if (synced.isBlank()) return ""
+        return synced
+            .replace("\r\n", "\n")
+            .lines()
+            .map { line -> timestampRegex.replace(line, "").trim() }
+            .filter { it.isNotBlank() }
+            .joinToString("\n")
+    }
+
     /**
      * Memecah lirik mentah menjadi list slide siap tampil di proyektor.
      * Jika tidak ada paragraf kosong, otomatis dipotong per 2 baris.
@@ -70,7 +94,6 @@ object OnlineSongRepository {
         val cleaned = rawLyrics.replace("\r\n", "\n").trim()
         if (cleaned.isBlank()) return emptyList()
 
-        // Jika sudah terbagi per bait (baris kosong)
         val blocks = cleaned.split(Regex("\n\\s*\n"))
             .map { it.trim() }
             .filter { it.isNotBlank() }

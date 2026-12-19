@@ -35,7 +35,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
@@ -71,7 +70,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
@@ -133,6 +131,9 @@ fun SongsScreen(
     var showBackgroundSheet by remember { mutableStateOf(false) }
     var showAlertDialog by remember { mutableStateOf(false) }
 
+    var dismissedOnlineKeys by remember { mutableStateOf(setOf<String>()) }
+    var clearOnlineList by remember { mutableStateOf(false) }
+
     var sessionAddedIds by remember { mutableStateOf(setOf<Long>()) }
     val inSetlistSongIds = remember(setlist, sessionAddedIds) {
         val dbSongIds = setlist
@@ -158,11 +159,26 @@ fun SongsScreen(
         }
     }
 
+    val visibleOnlineResults = remember(onlineResults, dismissedOnlineKeys, clearOnlineList) {
+        if (clearOnlineList) emptyList()
+        else onlineResults.filter { item ->
+            "${item.id}|${item.title.trim().lowercase()}" !in dismissedOnlineKeys
+        }
+    }
+
     val triggerOnlineSearch: (String) -> Unit = { rawQuery ->
         val trimmed = rawQuery.trim()
         if (trimmed.isNotEmpty() && !isSearchingOnline) {
+            dismissedOnlineKeys = emptySet()
+            clearOnlineList = false
             onSearchOnline(trimmed)
         }
+    }
+
+    val handleImportOnlineSong: (OnlineSongResult) -> Unit = { item ->
+        dismissedOnlineKeys = dismissedOnlineKeys + "${item.id}|${item.title.trim().lowercase()}"
+        clearOnlineList = true
+        onImportOnlineSong(item)
     }
 
     val isTablet = LocalConfiguration.current.screenWidthDp.dp >= 600.dp
@@ -176,16 +192,16 @@ fun SongsScreen(
             SongsTabletLayout(
                 songs = songs,
                 filteredSongs = filteredSongs,
-                onlineResults = onlineResults,
+                onlineResults = visibleOnlineResults,
                 isSearchingOnline = isSearchingOnline,
-                onlineSearchError = onlineSearchError,
+                onlineSearchError = if (clearOnlineList) null else onlineSearchError,
                 setlist = setlist,
                 inSetlistSongIds = inSetlistSongIds,
                 inSetlistTitles = inSetlistTitles,
                 searchQuery = searchQuery,
                 onSearchQueryChange = { searchQuery = it },
                 onSearchOnline = triggerOnlineSearch,
-                onImportOnlineSong = onImportOnlineSong,
+                onImportOnlineSong = handleImportOnlineSong,
                 onOpenNewSong = {
                     editingSong = null
                     showSongForm = true
@@ -214,15 +230,15 @@ fun SongsScreen(
         } else {
             SongsMobileLayout(
                 filteredSongs = filteredSongs,
-                onlineResults = onlineResults,
+                onlineResults = visibleOnlineResults,
                 isSearchingOnline = isSearchingOnline,
-                onlineSearchError = onlineSearchError,
+                onlineSearchError = if (clearOnlineList) null else onlineSearchError,
                 inSetlistSongIds = inSetlistSongIds,
                 inSetlistTitles = inSetlistTitles,
                 searchQuery = searchQuery,
                 onSearchQueryChange = { searchQuery = it },
                 onSearchOnline = triggerOnlineSearch,
-                onImportOnlineSong = onImportOnlineSong,
+                onImportOnlineSong = handleImportOnlineSong,
                 onOpenNewSong = {
                     editingSong = null
                     showSongForm = true
@@ -774,7 +790,8 @@ private fun OnlineSongsResultsCard(
                         text = "Import",
                         fontFamily = DmSansFontFamily,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = OliveLimeOnPrimary
                     )
                 }
             }

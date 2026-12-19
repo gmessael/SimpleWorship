@@ -476,7 +476,7 @@ private fun RenderSelectedTabContent(
             onToggleFreeze = viewModel::toggleFreeze,
             onShowAlert = viewModel::showAlert,
             onDismissAlert = viewModel::dismissAlert,
-            onSelectBackground = viewModel::selectActiveBackground
+            onSelectBackground = viewModel::selectActiveBackground,
         )
 
         MainTab.BIBLE -> BibleScreen(
