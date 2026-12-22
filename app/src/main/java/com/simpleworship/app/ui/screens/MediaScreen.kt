@@ -125,7 +125,7 @@ private enum class MediaLibraryTab(val label: String) {
     ALERT("Alert")
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+
 @Composable
 fun MediaScreen(
     mediaItems: List<MediaItemEntity>,
@@ -150,12 +150,7 @@ fun MediaScreen(
     onUpdateAutoScaleText: (Boolean) -> Unit,
     onUpdateTransitionDuration: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    liveState: LivePresentationState = LivePresentationState(),
-    onPrevSlide: () -> Unit = {},
-    onNextSlide: () -> Unit = {},
-    onToggleClearText: () -> Unit = {},
-    onToggleBlackScreen: () -> Unit = {},
-    onToggleFreeze: () -> Unit = {}
+    liveState: LivePresentationState = LivePresentationState()
 ) {
     val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableStateOf(MediaLibraryTab.BACKGROUND) }

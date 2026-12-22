@@ -478,6 +478,7 @@ int layout notification_template_media 0x7f090018
 int layout notification_template_media_custom 0x7f090019
 int layout notification_template_part_chronometer 0x7f09001a
 int layout notification_template_part_time 0x7f09001b
+int layout view_texture_player 0x7f09001c
 int mipmap ic_launcher 0x7f0a0000
 int mipmap ic_launcher_round 0x7f0a0001
 int mipmap logo 0x7f0a0002

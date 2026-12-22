@@ -479,6 +479,7 @@ layout notification_template_media
 layout notification_template_media_custom
 layout notification_template_part_chronometer
 layout notification_template_part_time
+layout view_texture_player
 mipmap ic_launcher
 mipmap ic_launcher_round
 mipmap logo

@@ -58,7 +58,8 @@ data class LivePresentationState(
     val isAlertActive: Boolean = false,
     val activeMediaUri: String = "builtin://sunset_hands",
     val activeMediaType: MediaCategory = MediaCategory.BUILT_IN_GRADIENT,
-    val displaySettings: DisplaySettings = DisplaySettings()
+    val displaySettings: DisplaySettings = DisplaySettings(),
+    val mediaRevision: Long = 0L
 ) {
     val currentText: String
         get() = slides.getOrNull(currentSlideIndex).orEmpty()

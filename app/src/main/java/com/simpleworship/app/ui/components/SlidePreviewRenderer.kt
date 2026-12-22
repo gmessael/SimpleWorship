@@ -2,10 +2,11 @@ package com.simpleworship.app.ui.components
 
 import android.graphics.Typeface
 import android.net.Uri
+import android.view.ContextThemeWrapper
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -13,15 +14,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +50,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,17 +61,15 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import coil.decode.VideoFrameDecoder
+import coil.request.ImageRequest
+import coil.request.videoFrameMillis
 import com.simpleworship.app.data.model.DisplaySettings
 import com.simpleworship.app.data.model.FontStyleOption
 import com.simpleworship.app.data.model.LivePresentationState
 import com.simpleworship.app.data.model.MediaCategory
 import com.simpleworship.app.data.model.TextPosition
 import java.io.File
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import coil.decode.VideoFrameDecoder
-import coil.request.ImageRequest
-import coil.request.videoFrameMillis
 
 @Composable
 fun SlideOutputCanvas(
@@ -86,12 +86,14 @@ fun SlideOutputCanvas(
     ) {
         if (!state.isBlackScreen) {
             // 1. Background Layer
-            MediaBackgroundLayer(
-                uri = state.activeMediaUri,
-                mediaType = state.activeMediaType,
-                enableVideoPlayback = enableVideoPlayback,
-                modifier = Modifier.fillMaxSize()
-            )
+            key(state.activeMediaType, state.activeMediaUri, state.mediaRevision, enableVideoPlayback) {
+                MediaBackgroundLayer(
+                    uri = state.activeMediaUri,
+                    mediaType = state.activeMediaType,
+                    enableVideoPlayback = enableVideoPlayback,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
             // 2. Dimmer Overlay
             Box(
@@ -163,8 +165,6 @@ fun SlideOutputCanvas(
             }
         }
 
-
-
         // 4. Alert / Running Text Overlay
         AnimatedVisibility(
             visible = state.isAlertActive && state.alertText.isNotBlank(),
@@ -225,36 +225,38 @@ fun MediaBackgroundLayer(
 ) {
     val context = LocalContext.current
 
-    when {
-        uri.startsWith("builtin://") -> {
-            BuiltInWorshipBackground(id = uri, modifier = modifier)
-        }
-        mediaType == MediaCategory.VIDEO && enableVideoPlayback -> {
-            LoopingVideoBackground(uri = uri, modifier = modifier)
-        }
-        mediaType == MediaCategory.VIDEO -> {
-            val videoThumbRequest = remember(uri, context) {
-                ImageRequest.Builder(context)
-                    .data(uri)
-                    .decoderFactory(VideoFrameDecoder.Factory())
-                    .videoFrameMillis(0L) // ambil frame awal / thumbnail bawaan video
-                    .crossfade(false)
-                    .build()
+    key(mediaType, enableVideoPlayback, uri) {
+        when {
+            uri.startsWith("builtin://") -> {
+                BuiltInWorshipBackground(id = uri, modifier = modifier)
             }
-            AsyncImage(
-                model = videoThumbRequest,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = modifier
-            )
-        }
-        else -> {
-            AsyncImage(
-                model = uri,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = modifier
-            )
+            mediaType == MediaCategory.VIDEO && enableVideoPlayback -> {
+                LoopingVideoBackground(uri = uri, modifier = modifier)
+            }
+            mediaType == MediaCategory.VIDEO -> {
+                val videoThumbRequest = remember(uri, context) {
+                    ImageRequest.Builder(context)
+                        .data(uri)
+                        .decoderFactory(VideoFrameDecoder.Factory())
+                        .videoFrameMillis(0L)
+                        .crossfade(false)
+                        .build()
+                }
+                AsyncImage(
+                    model = videoThumbRequest,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = modifier
+                )
+            }
+            else -> {
+                AsyncImage(
+                    model = uri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = modifier
+                )
+            }
         }
     }
 }
@@ -338,7 +340,6 @@ fun BuiltInWorshipBackground(
                 )
             }
             else -> {
-                // builtin://cross_nature
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
@@ -370,7 +371,7 @@ fun LoopingVideoBackground(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val exoPlayer = remember(context) {
+    val exoPlayer = remember(context, uri) {
         ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_ALL
             volume = 0f
@@ -378,9 +379,13 @@ fun LoopingVideoBackground(
         }
     }
 
-    LaunchedEffect(uri) {
+    var boundPlayerView: PlayerView? = remember(uri) { null }
+
+    LaunchedEffect(exoPlayer, uri) {
         val parsed = runCatching { Uri.parse(uri) }.getOrNull()
         if (parsed != null) {
+            exoPlayer.stop()
+            exoPlayer.clearMediaItems()
             exoPlayer.setMediaItem(MediaItem.fromUri(parsed))
             exoPlayer.prepare()
             exoPlayer.playWhenReady = true
@@ -389,29 +394,61 @@ fun LoopingVideoBackground(
 
     DisposableEffect(exoPlayer) {
         onDispose {
+            boundPlayerView?.player = null
+            boundPlayerView = null
+            exoPlayer.clearVideoSurface()
+            exoPlayer.stop()
+            exoPlayer.clearMediaItems()
             exoPlayer.release()
         }
     }
 
-    AndroidView(
-        factory = { ctx ->
-            PlayerView(ctx).apply {
-                useController = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                player = exoPlayer
-                layoutParams = FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            }
-        },
-        update = { view ->
-            if (view.player != exoPlayer) {
-                view.player = exoPlayer
-            }
-        },
-        modifier = modifier
+    key(uri) {
+        AndroidView(
+            factory = { ctx ->
+                createTexturePlayerView(ctx).apply {
+                    useController = false
+                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    player = exoPlayer
+                    boundPlayerView = this
+                    layoutParams = FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                }
+            },
+            update = { view ->
+                boundPlayerView = view
+                if (view.player != exoPlayer) {
+                    view.player = exoPlayer
+                }
+                if (exoPlayer.playbackState == Player.STATE_IDLE) {
+                    runCatching { Uri.parse(uri) }.getOrNull()?.let { parsed ->
+                        exoPlayer.setMediaItem(MediaItem.fromUri(parsed))
+                        exoPlayer.prepare()
+                        exoPlayer.playWhenReady = true
+                    }
+                }
+            },
+            modifier = modifier
+        )
+    }
+}
+
+@OptIn(UnstableApi::class)
+private fun createTexturePlayerView(context: android.content.Context): PlayerView {
+    val layoutId = context.resources.getIdentifier(
+        "view_texture_player",
+        "layout",
+        context.packageName
     )
+    if (layoutId != 0) {
+        val inflated = runCatching {
+            LayoutInflater.from(context).inflate(layoutId, null) as? PlayerView
+        }.getOrNull()
+        if (inflated != null) return inflated
+    }
+    return PlayerView(context)
 }
 
 @Composable
@@ -431,7 +468,6 @@ fun StyledWorshipText(
         FontStyleOption.CUSTOM_TTF -> FontWeight.Normal
     }
 
-    // Deteksi & pisahkan alamat ayat dari isi ayat
     val (bodyText, referenceText) = remember(text) {
         splitBibleReference(text)
     }
@@ -466,13 +502,12 @@ fun StyledWorshipText(
 
     val lineHeight = (scaledSize.value * 1.28f).sp
     val textColor = Color(settings.textColorHex.toInt())
-    val referenceColor = Color(0xFFFFD600) // Kuning emas cerah
+    val referenceColor = Color(0xFFFFD600)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Teks Utama (Lirik Lagu atau Isi Ayat)
         Box(contentAlignment = Alignment.Center) {
             if (settings.blackOutline) {
                 Text(
@@ -503,7 +538,6 @@ fun StyledWorshipText(
             )
         }
 
-        // 2. Alamat Ayat (hanya muncul jika terdeteksi sebagai ayat Alkitab)
         if (!referenceText.isNullOrBlank()) {
             Spacer(modifier = Modifier.height((12f * scaleFactor).coerceAtLeast(4f).dp))
 
@@ -538,34 +572,26 @@ fun StyledWorshipText(
     }
 }
 
-/**
- * Memisahkan alamat ayat (contoh: "Yohanes 3:16", "1 Korintus 13:4-7", "— Yohanes 3:16")
- * jika berada di baris pertama atau baris terakhir.
- */
 private fun splitBibleReference(rawText: String): Pair<String, String?> {
     val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
     if (lines.size < 2) return rawText to null
 
-    // Regex untuk pola kitab + pasal:ayat (misal: "Yohanes 3:16", "1 Korintus 13:4-7", "Mazmur 23:1")
     val refRegex = Regex("""^[\s—–\-\(]*([1-3]\s+)?[A-Za-zÀ-ÿ\s\.]+\s+\d+:\d+(?:-\d+)?[\s\)\]]*$""")
 
     val firstLine = lines.first()
     val lastLine = lines.last()
 
     return when {
-        // Jika alamat ayat ada di baris pertama -> pindahkan ke bawah
         refRegex.matches(firstLine) -> {
             val body = lines.drop(1).joinToString("\n")
             val ref = firstLine.trim(' ', '—', '–', '-', '(', ')')
             body to ref
         }
-        // Jika alamat ayat sudah di baris terakhir -> tetap di bawah, tapi warnai kuning
         refRegex.matches(lastLine) -> {
             val body = lines.dropLast(1).joinToString("\n")
             val ref = lastLine.trim(' ', '—', '–', '-', '(', ')')
             body to ref
         }
-        // Bukan ayat Alkitab (lirik lagu biasa) -> biarkan utuh seperti semula
         else -> rawText to null
     }
 }
