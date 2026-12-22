@@ -10,15 +10,20 @@ object StageHtmlTemplate {
   <title>SimpleWorship • Stage View</title>
   <style>
     :root {
-      --bg: #000000;
-      --accent: #7C3AED;
-      --green: #22C55E;
+      --bg: #0D0F0B;
+      --surface: #171B14;
+      --surface-high: #22271E;
+      --outline: #2F3629;
+      --accent: #B7E352;
+      --on-accent: #13190B;
+      --green: #B7E352;
       --red: #EF4444;
-      --text: #FFFFFF;
-      --muted: #94A3B8;
-      --divider: #262626;
+      --text: #F2F5EE;
+      --muted: #A6B09E;
+      --subtle: #788270;
+      --divider: #262C22;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
@@ -34,7 +39,7 @@ object StageHtmlTemplate {
       height: 100vh;
       width: 100vw;
       padding: 16px 24px 20px;
-      background: #000000;
+      background: var(--bg);
     }
     .topbar {
       display: flex;
@@ -42,7 +47,7 @@ object StageHtmlTemplate {
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #161616;
+      border-bottom: 1px solid var(--divider);
       flex-shrink: 0;
     }
     .sync-group {
@@ -67,7 +72,7 @@ object StageHtmlTemplate {
       height: 8px;
       border-radius: 50%;
       background: var(--green);
-      box-shadow: 0 0 8px var(--green);
+      box-shadow: 0 0 8px rgba(183, 227, 82, 0.55);
     }
     .sync-badge.offline .dot {
       background: var(--red);
@@ -76,15 +81,15 @@ object StageHtmlTemplate {
     .song-title {
       font-size: 16px;
       font-weight: 600;
-      color: #E2E8F0;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .mode-toggle {
       display: inline-flex;
-      background: #141418;
-      border: 1px solid #2A2A35;
+      background: var(--surface);
+      border: 1px solid var(--outline);
       border-radius: 999px;
       padding: 3px;
       gap: 4px;
@@ -93,7 +98,7 @@ object StageHtmlTemplate {
     .mode-btn {
       border: none;
       background: transparent;
-      color: #94A3B8;
+      color: var(--muted);
       font-size: 13px;
       font-weight: 600;
       padding: 6px 14px;
@@ -103,8 +108,8 @@ object StageHtmlTemplate {
     }
     .mode-btn.active {
       background: var(--accent);
-      color: #FFFFFF;
-      box-shadow: 0 0 12px rgba(124, 58, 237, 0.5);
+      color: var(--on-accent);
+      box-shadow: 0 0 12px rgba(183, 227, 82, 0.35);
     }
     .main {
       flex: 1;
@@ -121,7 +126,7 @@ object StageHtmlTemplate {
       font-size: clamp(28px, 5.8vw, 64px);
       font-weight: 800;
       line-height: 1.32;
-      color: #FFFFFF;
+      color: var(--text);
       white-space: pre-line;
       max-width: 1000px;
       transition: opacity 0.22s ease;
@@ -129,7 +134,7 @@ object StageHtmlTemplate {
     .status-note {
       font-size: clamp(16px, 2.4vw, 24px);
       font-weight: 600;
-      color: #64748B;
+      color: var(--subtle);
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
@@ -150,7 +155,7 @@ object StageHtmlTemplate {
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.16em;
-      color: #64748B;
+      color: var(--accent);
       text-transform: uppercase;
     }
     .next-lyrics {
@@ -167,10 +172,11 @@ object StageHtmlTemplate {
       margin: 0 auto 10px;
       padding: 10px 16px;
       border-radius: 10px;
-      background: linear-gradient(90deg, #3B0764, #7C3AED);
-      color: #FFFFFF;
+      background: var(--accent);
+      border: 1px solid var(--outline);
+      color: var(--on-accent);
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
     }
     .alert-bar.visible { display: block; }
@@ -179,7 +185,7 @@ object StageHtmlTemplate {
       text-align: center;
       font-size: 14px;
       font-weight: 600;
-      color: #64748B;
+      color: var(--subtle);
       padding-top: 8px;
     }
   </style>

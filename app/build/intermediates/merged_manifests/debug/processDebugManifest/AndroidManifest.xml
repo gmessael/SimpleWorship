@@ -34,7 +34,6 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/sw1_logo"
         android:supportsRtl="true"
-        android:testOnly="true"
         android:theme="@style/Theme.SimpleWorship"
         android:usesCleartextTraffic="true" >
         <activity

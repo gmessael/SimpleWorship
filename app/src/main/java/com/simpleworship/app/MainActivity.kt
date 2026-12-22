@@ -970,7 +970,6 @@ private fun TabletOliveNavigationRail(
                         painter = painterResource(id = R.drawable.sw2_logo), // Pastikan sudah memakai file SW1_2.png
                         contentDescription = "Logo",
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }

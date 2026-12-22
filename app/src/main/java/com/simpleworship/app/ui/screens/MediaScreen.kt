@@ -1,6 +1,8 @@
 package com.simpleworship.app.ui.screens
 
+import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -84,6 +86,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -154,35 +157,99 @@ fun MediaScreen(
     onToggleBlackScreen: () -> Unit = {},
     onToggleFreeze: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableStateOf(MediaLibraryTab.BACKGROUND) }
     var showAddAlertDialog by remember { mutableStateOf(false) }
     var showColorPickerDialog by remember { mutableStateOf(false) }
 
+    fun handleImportedUri(uri: Uri?, type: String, persistPermission: Boolean) {
+        if (uri == null) return
+        if (persistPermission) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // Beberapa provider tidak mendukung persistable permission; tetap lanjutkan import
+            } catch (_: IllegalArgumentException) {
+                // Abaikan jika flag tidak tersedia
+            }
+        }
+        onImportMediaUri(uri, type)
+    }
+
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) onImportMediaUri(uri, "IMAGE")
+        handleImportedUri(uri, "IMAGE", persistPermission = false)
+    }
+
+    val videoFallbackPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            handleImportedUri(uri, "VIDEO", persistPermission = false)
+        } else {
+            Toast.makeText(context, "Tidak ada video yang dipilih", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val videoDocumentPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        handleImportedUri(uri, "VIDEO", persistPermission = true)
     }
 
     val videoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) onImportMediaUri(uri, "VIDEO")
+        if (uri != null) {
+            handleImportedUri(uri, "VIDEO", persistPermission = false)
+        } else {
+            // Fallback untuk tablet/ROM yang tidak mengembalikan URI dari Photo Picker video
+            try {
+                videoDocumentPicker.launch(arrayOf("video/*"))
+            } catch (_: Exception) {
+                videoFallbackPicker.launch("video/*")
+            }
+        }
     }
 
     val fontPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) onImportCustomFont(uri)
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) {
+            }
+            onImportCustomFont(uri)
+        }
     }
 
     fun launchImportForCurrentTab() {
         when (selectedTab) {
             MediaLibraryTab.BACKGROUND -> {
-                imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                try {
+                    imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                } catch (_: Exception) {
+                    Toast.makeText(context, "Gagal membuka pemilih gambar", Toast.LENGTH_SHORT).show()
+                }
             }
             MediaLibraryTab.VIDEO -> {
-                videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+                try {
+                    videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+                } catch (_: Exception) {
+                    try {
+                        videoDocumentPicker.launch(arrayOf("video/*"))
+                    } catch (_: Exception) {
+                        videoFallbackPicker.launch("video/*")
+                    }
+                }
             }
             MediaLibraryTab.ALERT -> {
                 showAddAlertDialog = true
@@ -1066,7 +1133,7 @@ private fun AboutAppSectionCard() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Versi 1.0.1",
+                text = "Versi 1.0.2",
                 color = OliveLimePrimary,
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 12.sp,
