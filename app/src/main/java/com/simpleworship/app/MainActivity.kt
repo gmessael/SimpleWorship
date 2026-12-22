@@ -12,7 +12,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -37,9 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -59,10 +55,8 @@ import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -93,11 +87,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.simpleworship.app.data.model.LivePresentationState
-import com.simpleworship.app.data.model.MediaCategory
 import com.simpleworship.app.ui.MainTab
 import com.simpleworship.app.ui.MainViewModel
 import com.simpleworship.app.ui.components.BackgroundPickerBottomSheet
-import com.simpleworship.app.ui.components.MediaBackgroundLayer
 import com.simpleworship.app.ui.components.QrServerDialog
 import com.simpleworship.app.ui.components.SlideOutputCanvas
 import com.simpleworship.app.ui.screens.BibleScreen
@@ -329,16 +321,16 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
         )
     }
     if (showBackgroundSheet) {
-            BackgroundPickerBottomSheet(
-                mediaItems = mediaItems,
-                activeBackgroundId = liveState.displaySettings.activeBackgroundId,
-                onSelect = { item ->
-                    viewModel.selectActiveBackground(item)
-                    showBackgroundSheet = false
-                },
-                onDismiss = { showBackgroundSheet = false }
-            )
-        }
+        BackgroundPickerBottomSheet(
+            mediaItems = mediaItems,
+            activeBackgroundId = liveState.displaySettings.activeBackgroundId,
+            onSelect = { item ->
+                viewModel.selectActiveBackground(item)
+                showBackgroundSheet = false
+            },
+            onDismiss = { showBackgroundSheet = false }
+        )
+    }
 
     if (showAlertDialog) {
         AlertDialog(
@@ -379,7 +371,7 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
                     },
                     shape = CircleShape,
                 ) {
-                    Text("Tampilkan", fontWeight = FontWeight.Bold,color = OliveLimeOnPrimary)
+                    Text("Tampilkan", fontWeight = FontWeight.Bold, color = OliveLimeOnPrimary)
                 }
             },
             dismissButton = {
@@ -418,7 +410,6 @@ private fun RenderSelectedTabContent(
     val isSearchingOnline by viewModel.isSearchingOnline.collectAsStateWithLifecycle()
     val onlineSearchError by viewModel.onlineSearchError.collectAsStateWithLifecycle()
 
-    // File picker dokumen JSON Alkitab manual
     val importBibleJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -629,13 +620,15 @@ private fun PersistentStitchLiveConsole(
     onAlertClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val compactPads = !expanded
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(28.dp))
             .background(OliveSurfaceContainer)
             .border(1.dp, OliveOutlineVariant, RoundedCornerShape(28.dp))
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(if (compactPads) 8.dp else 10.dp)
     ) {
         Row(
             modifier = Modifier
@@ -702,6 +695,7 @@ private fun PersistentStitchLiveConsole(
                     .border(1.dp, OliveOutlineVariant, RoundedCornerShape(16.dp))
             )
         }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -713,6 +707,7 @@ private fun PersistentStitchLiveConsole(
                 activeColor = OliveLimePrimary,
                 activeContentColor = OliveLimeOnPrimary,
                 onClick = onToggleClearText,
+                compact = compactPads,
                 modifier = Modifier.weight(1f)
             )
             StitchMasterPad(
@@ -722,6 +717,7 @@ private fun PersistentStitchLiveConsole(
                 activeColor = LiveRedBadge,
                 activeContentColor = Color.White,
                 onClick = onToggleBlackScreen,
+                compact = compactPads,
                 modifier = Modifier.weight(1f)
             )
             StitchMasterPad(
@@ -731,6 +727,7 @@ private fun PersistentStitchLiveConsole(
                 activeColor = FreezeOrange,
                 activeContentColor = OliveLimeOnPrimary,
                 onClick = onToggleFreeze,
+                compact = compactPads,
                 modifier = Modifier.weight(1f)
             )
             StitchMasterPad(
@@ -740,6 +737,7 @@ private fun PersistentStitchLiveConsole(
                 activeColor = OliveLimePrimary,
                 activeContentColor = OliveLimeOnPrimary,
                 onClick = onAlertClick,
+                compact = compactPads,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -835,7 +833,6 @@ private fun PersistentStitchLiveConsole(
                 )
             }
         }
-
     }
 }
 
@@ -847,40 +844,47 @@ private fun StitchMasterPad(
     activeColor: Color,
     activeContentColor: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     val bgColor = if (isActive) activeColor else OliveSurfaceHigh
     val contentColor = if (isActive) activeContentColor else OliveTextPrimary
 
     Column(
         modifier = modifier
-            .height(64.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .height(if (compact) 38.dp else 64.dp)
+            .clip(RoundedCornerShape(if (compact) 12.dp else 16.dp))
             .background(bgColor)
             .border(
                 width = 1.dp,
                 color = if (isActive) activeColor else OliveOutlineVariant,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(if (compact) 12.dp else 16.dp)
             )
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
+            .padding(
+                vertical = if (compact) 4.dp else 8.dp,
+                horizontal = 6.dp
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.height(6.dp))
+        if (!compact) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = contentColor,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+        }
         Text(
             text = label,
             color = contentColor,
             fontFamily = DmSansFontFamily,
-            fontSize = 12.sp,
+            fontSize = if (compact) 11.sp else 12.sp,
             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -967,7 +971,7 @@ private fun TabletOliveNavigationRail(
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.sw2_logo), // Pastikan sudah memakai file SW1_2.png
+                        painter = painterResource(id = R.drawable.sw2_logo),
                         contentDescription = "Logo",
                         contentScale = ContentScale.Fit,
                     )

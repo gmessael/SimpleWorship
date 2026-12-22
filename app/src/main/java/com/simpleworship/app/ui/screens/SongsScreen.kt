@@ -330,22 +330,49 @@ private fun SongsMobileLayout(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "SONG LIBRARY",
-                    color = OliveTextSecondary,
-                    fontFamily = DmSansFontFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.8.sp
-                )
-                Text(
-                    text = "${filteredSongs.size} Lagu",
-                    color = OliveTextPrimary,
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = "tnum")
-                )
+                Column {
+                    Text(
+                        text = "SONG LIBRARY",
+                        color = OliveTextSecondary,
+                        fontFamily = DmSansFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.8.sp
+                    )
+                    Text(
+                        text = "${filteredSongs.size} Lagu Tesimpan",
+                        color = OliveTextPrimary,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        style = TextStyle(fontFeatureSettings = "tnum")
+                    )
+                }
+                Button(
+                    onClick = onOpenNewSong,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = OliveLimePrimary,
+                        contentColor = OliveLimeOnPrimary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                    modifier = Modifier.height(42.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        tint = OliveLimeOnPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "New Song",
+                        color = OliveLimeOnPrimary,
+                        fontFamily = DmSansFontFamily,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             OlivePillSearchField(
@@ -356,33 +383,7 @@ private fun SongsMobileLayout(
                 placeholder = "Cari judul atau lirik..."
             )
 
-            Button(
-                onClick = onOpenNewSong,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = OliveLimePrimary,
-                    contentColor = OliveLimeOnPrimary
-                ),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = null,
-                    tint = OliveLimeOnPrimary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "New Song",
-                    color = OliveLimeOnPrimary,
-                    fontFamily = DmSansFontFamily,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -588,7 +589,7 @@ private fun SongsTabletLayout(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = null,
                             tint = OliveLimeOnPrimary,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(

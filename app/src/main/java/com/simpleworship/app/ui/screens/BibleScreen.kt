@@ -402,9 +402,9 @@ private fun BibleMobileLayout(
                             tint = OliveLimeOnPrimary,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Tampilkan Live",
+                            text = "Tampilkan",
                             color = OliveLimeOnPrimary,
                             fontFamily = DmSansFontFamily,
                             fontSize = 13.sp,

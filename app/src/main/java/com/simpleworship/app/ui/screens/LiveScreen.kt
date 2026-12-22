@@ -358,7 +358,7 @@ fun MobileLiveOutputConsole(
             .clip(RoundedCornerShape(28.dp))
             .background(OliveSurfaceContainer)
             .border(1.dp, OliveOutlineVariant, RoundedCornerShape(28.dp))
-            .padding(14.dp),
+            .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
@@ -1407,7 +1407,7 @@ private fun EmergencyPadButton(
 
     Column(
         modifier = modifier
-            .height(78.dp)
+            .height(40.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(bgColor)
             .border(
@@ -1416,7 +1416,7 @@ private fun EmergencyPadButton(
                 shape = RoundedCornerShape(16.dp)
             )
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 6.dp),
+            .padding(vertical = 8.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -1424,9 +1424,9 @@ private fun EmergencyPadButton(
             imageVector = icon,
             contentDescription = label,
             tint = contentColor,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(20.dp)
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
             color = contentColor,
