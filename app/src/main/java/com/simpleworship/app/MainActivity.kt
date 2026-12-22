@@ -478,6 +478,7 @@ private fun RenderSelectedTabContent(
             verses = verses,
             selectedVerseNum = selectedVerseNum,
             liveState = liveState,
+            mediaItems = mediaItems,
             activeVersionCode = activeBibleVersion,
             availableVersions = availableBibleVersions,
             downloadedVersions = downloadedBibleVersions,
@@ -500,6 +501,7 @@ private fun RenderSelectedTabContent(
             onToggleBlackScreen = viewModel::toggleBlackScreen,
             onToggleFreeze = viewModel::toggleFreeze,
             onShowAlert = viewModel::showAlert,
+            onSelectBackground = viewModel::selectActiveBackground,
             onDismissAlert = viewModel::dismissAlert
         )
 

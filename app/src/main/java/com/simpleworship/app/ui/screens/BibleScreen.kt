@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,20 +27,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.FormatClear
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Slideshow
 import androidx.compose.material.icons.rounded.UploadFile
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -65,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -74,8 +66,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.simpleworship.app.data.local.BibleVerseEntity
+import com.simpleworship.app.data.local.MediaItemEntity
 import com.simpleworship.app.data.model.LivePresentationState
 import com.simpleworship.app.data.remote.BibleVersionInfo
+import com.simpleworship.app.ui.components.BackgroundPickerBottomSheet
 import com.simpleworship.app.ui.theme.DmSansFontFamily
 import com.simpleworship.app.ui.theme.JetBrainsMonoFontFamily
 import com.simpleworship.app.ui.theme.LiveRedBadge
@@ -106,6 +100,7 @@ fun BibleScreen(
     downloadingVersionCode: String? = null,
     downloadProgress: Float? = null,
     downloadStatusText: String = "",
+    mediaItems: List<MediaItemEntity> = emptyList(),
     onQuickSearch: (String) -> Unit,
     onSelectBook: (String) -> Unit,
     onSelectChapter: (Int) -> Unit,
@@ -114,6 +109,7 @@ fun BibleScreen(
     onShowLive: () -> Unit,
     onSelectOrDownloadVersion: (String) -> Unit = {},
     onImportBibleJson: () -> Unit = {},
+    onSelectBackground: (MediaItemEntity) -> Unit = {},
     modifier: Modifier = Modifier,
     onPrevSlide: () -> Unit = {},
     onNextSlide: () -> Unit = {},
@@ -126,7 +122,7 @@ fun BibleScreen(
     var quickQuery by remember { mutableStateOf("") }
     var showVersionDialog by remember { mutableStateOf(false) }
     var showAlertDialog by remember { mutableStateOf(false) }
-
+    var showBackgroundSheet by remember { mutableStateOf(false) }
     val activeVersionInfo = remember(availableVersions, activeVersionCode) {
         availableVersions.find { it.code.equals(activeVersionCode, ignoreCase = true) }
     }
@@ -166,7 +162,8 @@ fun BibleScreen(
                 onAlertClick = {
                     if (liveState.isAlertActive) onDismissAlert()
                     else showAlertDialog = true
-                }
+                },
+                onOpenBackground = { showBackgroundSheet = true }
             )
         } else {
             BibleMobileLayout(
@@ -206,6 +203,18 @@ fun BibleScreen(
         )
     }
 
+    if (showBackgroundSheet) {
+        BackgroundPickerBottomSheet(
+            mediaItems = mediaItems,
+            activeBackgroundId = liveState.displaySettings.activeBackgroundId,
+            onSelect = { item ->
+                onSelectBackground(item)
+                showBackgroundSheet = false
+            },
+            onDismiss = { showBackgroundSheet = false }
+        )
+    }
+
     if (showAlertDialog) {
         BibleQuickAlertDialog(
             initialText = liveState.alertText,
@@ -217,6 +226,7 @@ fun BibleScreen(
         )
     }
 }
+
 
 @Composable
 private fun BibleMobileLayout(
@@ -352,12 +362,11 @@ private fun BibleMobileLayout(
                         modifier = Modifier.weight(0.85f)
                     )
                 }
-                //Tombol Tampilkan
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
-                )
-                {
+                ) {
                     Button(
                         onClick = onAddToSetlist,
                         shape = CircleShape,
@@ -373,7 +382,7 @@ private fun BibleMobileLayout(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = null,
                             tint = OliveLimeOnPrimary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -400,7 +409,7 @@ private fun BibleMobileLayout(
                             imageVector = Icons.Rounded.Slideshow,
                             contentDescription = null,
                             tint = OliveLimeOnPrimary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -412,7 +421,6 @@ private fun BibleMobileLayout(
                         )
                     }
                 }
-
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -467,13 +475,8 @@ private fun BibleMobileLayout(
                 }
             }
         }
-
-
-            }
-
-
-        }
-
+    }
+}
 
 @Composable
 private fun BibleTabletLayout(
@@ -500,7 +503,8 @@ private fun BibleTabletLayout(
     onToggleClearText: () -> Unit,
     onToggleBlackScreen: () -> Unit,
     onToggleFreeze: () -> Unit,
-    onAlertClick: () -> Unit
+    onAlertClick: () -> Unit,
+    onOpenBackground: () -> Unit
 ) {
     val listState = rememberLazyListState()
 
@@ -517,10 +521,7 @@ private fun BibleTabletLayout(
             .padding(20.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // KOLOM KIRI (0.46f):
-        // Kiri Atas: Live Output Preview + Master Control (selaras dengan LiveScreen & SongsScreen)
-        // Kiri Bawah: Bible Navigator + Ke Setlist + Tampilkan Live
-             Column(
+        Column(
             modifier = Modifier
                 .weight(0.46f)
                 .fillMaxHeight(),
@@ -536,156 +537,171 @@ private fun BibleTabletLayout(
                 onAlertClick = onAlertClick,
                 rightStatusText = "$selectedBook $selectedChapter:$selectedVerseNum",
                 prevLabel = "Prev Verse",
+                onOpenBackground = onOpenBackground,
                 nextLabel = "Next Verse",
                 previewScaleFactor = 0.42f,
                 enableVideoPlayback = false
             )
 
-        // Kiri Bawah: Bible Navigator & Tombol Aksi
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(OliveSurfaceContainer)
-                .border(1.dp, OliveOutlineVariant, RoundedCornerShape(24.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "BIBLE NAVIGATOR",
-                    color = OliveTextSecondary,
-                    fontFamily = DmSansFontFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.8.sp
-                )
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(OliveWhiteSecondary)
-                        .clickable(onClick = onOpenVersionDialog)
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CloudDownload,
-                        contentDescription = "Versi Alkitab",
-                        tint = OliveLimeOnPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = activeVersionCode.uppercase(),
-                        color = OliveLimeOnPrimary,
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-
-            OliveBibleSearchBar(
-                value = quickQuery,
-                onValueChange = onQuickQueryChange,
-                placeholder = "Cari ayat cepat (mis. Yoh 3:16)...",
-                onSearch = { onQuickSearch(quickQuery) },
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(42.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(OliveSurfaceContainer)
+                    .border(1.dp, OliveOutlineVariant, RoundedCornerShape(28.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OliveBibleDropdown(
-                    label = selectedBook,
-                    options = books,
-                    onSelect = onSelectBook,
-                    modifier = Modifier.weight(1.4f)
-                )
-                OliveBibleDropdown(
-                    label = "Ps. $selectedChapter",
-                    options = chapters.map { it.toString() },
-                    onSelect = { it.toIntOrNull()?.let(onSelectChapter) },
-                    modifier = Modifier.weight(0.85f)
-                )
-                OliveBibleDropdown(
-                    label = "Ay. $selectedVerseNum",
-                    options = verses.map { it.verse.toString() },
-                    onSelect = { it.toIntOrNull()?.let(onSelectVerse) },
-                    modifier = Modifier.weight(0.85f)
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Button(
-                    onClick = onAddToSetlist,
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = OliveWhiteSecondary,
-                        contentColor = OliveLimeOnPrimary
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = null,
-                        tint = OliveLimeOnPrimary,
-                        modifier = Modifier.size(8.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Ke Setlist",
-                        color = OliveLimeOnPrimary,
+                        text = "BIBLE READER",
+                        color = OliveTextSecondary,
                         fontFamily = DmSansFontFamily,
-                        fontSize = 13.sp,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.8.sp
+                    )
+                    Text(
+                        text = activeVersionInfo?.shortName ?: activeVersionCode.uppercase(),
+                        color = OliveLimePrimary,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
-                Button(
-                    onClick = onShowLive,
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = OliveLimePrimary,
-                        contentColor = OliveLimeOnPrimary
-                    ),
-                    modifier = Modifier
-                        .weight(1.15f)
-                        .height(44.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Slideshow,
-                        contentDescription = null,
-                        tint = OliveLimeOnPrimary,
-                        modifier = Modifier.size(8.dp)
+                    OliveBibleSearchBar(
+                        value = quickQuery,
+                        onValueChange = onQuickQueryChange,
+                        placeholder = "Cari ayat, mis: Yoh 3:16",
+                        onSearch = { onQuickSearch(quickQuery) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Tampilkan Live",
-                        color = OliveLimeOnPrimary,
-                        fontFamily = DmSansFontFamily,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
+
+                    Row(
+                        modifier = Modifier
+                            .height(44.dp)
+                            .clip(CircleShape)
+                            .background(OliveWhiteSecondary)
+                            .clickable(onClick = onOpenVersionDialog)
+                            .padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CloudDownload,
+                            contentDescription = "Versi Alkitab",
+                            tint = OliveLimeOnPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = activeVersionCode.uppercase(),
+                            color = OliveLimeOnPrimary,
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OliveBibleDropdown(
+                        label = "Kitab $selectedBook",
+                        options = books,
+                        onSelect = onSelectBook,
+                        modifier = Modifier.weight(1.45f)
                     )
+                    OliveBibleDropdown(
+                        label = "Ps. $selectedChapter",
+                        options = chapters.map { it.toString() },
+                        onSelect = { it.toIntOrNull()?.let(onSelectChapter) },
+                        modifier = Modifier.weight(0.85f)
+                    )
+                    OliveBibleDropdown(
+                        label = "Ay. $selectedVerseNum",
+                        options = verses.map { it.verse.toString() },
+                        onSelect = { it.toIntOrNull()?.let(onSelectVerse) },
+                        modifier = Modifier.weight(0.85f)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onAddToSetlist,
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = OliveWhiteSecondary,
+                            contentColor = OliveLimeOnPrimary
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            tint = OliveLimeOnPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Ke Setlist",
+                            color = OliveLimeOnPrimary,
+                            fontFamily = DmSansFontFamily,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Button(
+                        onClick = onShowLive,
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = OliveLimePrimary,
+                            contentColor = OliveLimeOnPrimary
+                        ),
+                        modifier = Modifier
+                            .weight(1.1f)
+                            .height(46.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Slideshow,
+                            contentDescription = null,
+                            tint = OliveLimeOnPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Tampilkan",
+                            color = OliveLimeOnPrimary,
+                            fontFamily = DmSansFontFamily,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }
 
-
-        // KOLOM KANAN (0.55f): Daftar Ayat Pasal Aktif
         Column(
             modifier = Modifier
                 .weight(0.54f)
@@ -981,41 +997,6 @@ private fun OliveBibleDropdown(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun BiblePadButton(
-    icon: ImageVector,
-    label: String,
-    isActive: Boolean,
-    activeColor: Color,
-    activeContentColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val bgColor = if (isActive) activeColor else OliveSurfaceHigh
-    val fgColor = if (isActive) activeContentColor else OliveTextPrimary
-
-    Column(
-        modifier = modifier
-            .height(46.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(bgColor)
-            .border(1.dp, if (isActive) activeColor else OliveOutlineVariant, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(imageVector = icon, contentDescription = label, tint = fgColor, modifier = Modifier.size(15.dp))
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            color = fgColor,
-            fontFamily = DmSansFontFamily,
-            fontSize = 11.sp,
-            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
-        )
     }
 }
 

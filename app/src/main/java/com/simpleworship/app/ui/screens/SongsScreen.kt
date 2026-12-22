@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,9 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -51,10 +47,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -68,7 +62,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -83,9 +76,8 @@ import com.simpleworship.app.data.local.SetlistItemEntity
 import com.simpleworship.app.data.local.SlideCodec
 import com.simpleworship.app.data.local.SongEntity
 import com.simpleworship.app.data.model.LivePresentationState
-import com.simpleworship.app.data.model.MediaCategory
 import com.simpleworship.app.data.repository.OnlineSongResult
-import com.simpleworship.app.ui.components.MediaBackgroundLayer
+import com.simpleworship.app.ui.components.BackgroundPickerBottomSheet
 import com.simpleworship.app.ui.theme.DmSansFontFamily
 import com.simpleworship.app.ui.theme.JetBrainsMonoFontFamily
 import com.simpleworship.app.ui.theme.LiveRed
@@ -269,7 +261,7 @@ fun SongsScreen(
     }
 
     if (showBackgroundSheet && liveState != null) {
-        SongsBackgroundBottomSheet(
+        BackgroundPickerBottomSheet(
             mediaItems = mediaItems,
             activeBackgroundId = liveState.displaySettings.activeBackgroundId,
             onSelect = { item ->
@@ -1325,99 +1317,6 @@ private fun OliveSongFormDialog(
         }
     )
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SongsBackgroundBottomSheet(
-    mediaItems: List<MediaItemEntity>,
-    activeBackgroundId: Long,
-    onSelect: (MediaItemEntity) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val visualMedia = remember(mediaItems) {
-        mediaItems.filter { it.type == "IMAGE" || it.type == "VIDEO" }
-    }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = OliveSurfaceContainer
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            Text(
-                text = "Pilih Background Aktif",
-                color = OliveTextPrimary,
-                fontFamily = PlusJakartaFontFamily,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (visualMedia.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Belum ada background media. Tambahkan di tab Media.",
-                        color = OliveTextSecondary,
-                        fontSize = 13.sp
-                    )
-                }
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.height(240.dp)
-                ) {
-                    items(visualMedia) { item ->
-                        val isActive = item.id == activeBackgroundId
-                        Box(
-                            modifier = Modifier
-                                .aspectRatio(16f / 9f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .border(
-                                    width = if (isActive) 2.dp else 1.dp,
-                                    color = if (isActive) OliveLimePrimary else OliveOutlineVariant,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                .clickable { onSelect(item) }
-                        ) {
-                            MediaBackgroundLayer(
-                                uri = item.uri,
-                                mediaType = if (item.type == "VIDEO") MediaCategory.VIDEO else MediaCategory.IMAGE,
-                                enableVideoPlayback = false,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .fillMaxWidth()
-                                    .background(Color.Black.copy(alpha = 0.65f))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = item.name,
-                                    color = Color.White,
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun SongsQuickAlertDialog(
     initialText: String = "",
