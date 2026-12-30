@@ -267,28 +267,30 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
                             }
                         )
 
-                        PersistentStitchLiveConsole(
-                            state = liveState,
-                            expanded = isPreviewExpanded,
-                            onToggleExpand = { isPreviewExpanded = !isPreviewExpanded },
-                            onPrevSlide = viewModel::prevSlide,
-                            onNextSlide = viewModel::nextSlide,
-                            onOpenBackground = { showBackgroundSheet = true },
-                            onToggleClearText = viewModel::toggleClearText,
-                            onToggleBlackScreen = viewModel::toggleBlackScreen,
-                            onToggleFreeze = viewModel::toggleFreeze,
-                            onAlertClick = {
-                                if (liveState.isAlertActive) {
-                                    viewModel.dismissAlert()
-                                } else {
-                                    alertDraftText = liveState.alertText
-                                    showAlertDialog = true
-                                }
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 6.dp)
-                        )
+                        if (selectedTab == MainTab.LIVE) {
+                            PersistentStitchLiveConsole(
+                                state = liveState,
+                                expanded = isPreviewExpanded,
+                                onToggleExpand = { isPreviewExpanded = !isPreviewExpanded },
+                                onPrevSlide = viewModel::prevSlide,
+                                onNextSlide = viewModel::nextSlide,
+                                onOpenBackground = { showBackgroundSheet = true },
+                                onToggleClearText = viewModel::toggleClearText,
+                                onToggleBlackScreen = viewModel::toggleBlackScreen,
+                                onToggleFreeze = viewModel::toggleFreeze,
+                                onAlertClick = {
+                                    if (liveState.isAlertActive) {
+                                        viewModel.dismissAlert()
+                                    } else {
+                                        alertDraftText = liveState.alertText
+                                        showAlertDialog = true
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
 
                         Box(modifier = Modifier.weight(1f)) {
                             RenderSelectedTabContent(
