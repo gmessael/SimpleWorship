@@ -6,7 +6,9 @@ data class MotionPreset(
     val label: String,
     val category: MotionCategory,
     val defaultDurationMs: Int,
-    val description: String
+    val description: String,
+    val defaultLineStaggerMs: Int = 110,
+    val recommendedFontId: String? = null // agar preset CapCut bisa auto-pasangkan font saat dipilih
 )
 
 object MotionRegistry {
@@ -16,10 +18,31 @@ object MotionRegistry {
         label = "None",
         category = MotionCategory.NONE,
         defaultDurationMs = 0,
-        description = "Tanpa animasi (cut instan)"
+        description = "Tanpa animasi (cut instan)",
+        defaultLineStaggerMs = 0
     )
 
     val PRAISE_PRESETS = listOf(
+        // === CAPCUT STYLE BUNDLES (Dari Video Referensi & Tambahan) ===
+        MotionPreset("pop-sticker", "Pop Sticker", MotionCategory.PRAISE, 450, "Box warna miring + bounce pop (CapCut)", 90, "condensed-impact"),
+        MotionPreset("street-italic", "Street Italic", MotionCategory.PRAISE, 500, "Extra-bold italic + skew slide-in (CapCut)", 110, "montserrat-italic"),
+        MotionPreset("youth-playful", "Youth Playful", MotionCategory.PRAISE, 480, "Rounded bold + hard 3D shadow bounce", 90, "fredoka-bold"),
+        MotionPreset("chunky-3d", "Chunky 3D", MotionCategory.PRAISE, 520, "Ultra-bold 3D kuning-putih stagger pop", 130, "anton-display"),
+        MotionPreset("neon-night", "Neon Night", MotionCategory.PRAISE, 700, "Glow neon cyan + flicker glow-in", 120, "montserrat-italic"),
+        MotionPreset("retro-vhs", "Retro VHS", MotionCategory.PRAISE, 420, "Glitch snap retro + aksen neon pink-cyan", 100, "mono-stage"),
+        MotionPreset("comic-boom", "Comic Boom", MotionCategory.PRAISE, 460, "Hard outline miring + zoom smash kartun", 85, "anton-display"),
+        MotionPreset("banner-ribbon", "Banner Ribbon", MotionCategory.PRAISE, 440, "Box pita miring + wipe cepat dari kiri", 95, "condensed-impact"),
+        MotionPreset("spotlight-strobe", "Spotlight Strobe", MotionCategory.PRAISE, 380, "Flash kilat panggung + punch scale", 80, "montserrat-italic"),
+
+        // === KINETIC MOTION BARU ===
+        MotionPreset("flip-3d-x", "3D Flip X", MotionCategory.PRAISE, 460, "Flip vertikal 3D seperti papan skor", 110),
+        MotionPreset("swing-pendulum", "Swing In", MotionCategory.PRAISE, 520, "Berayun dari atas lalu mengunci lurus", 100),
+        MotionPreset("whip-pan-right", "Whip Pan Right", MotionCategory.PRAISE, 320, "Lesat cepat dari kanan lalu berhenti tajam", 90),
+        MotionPreset("rubber-stretch", "Rubber Stretch", MotionCategory.PRAISE, 400, "Melar horizontal lalu snap padat", 105),
+        MotionPreset("spiral-pop", "Spiral Pop", MotionCategory.PRAISE, 440, "Putar cepat sambil membesar ke tengah", 95),
+        MotionPreset("domino-drop", "Domino Drop", MotionCategory.PRAISE, 420, "Jatuh beruntun miring per baris", 130),
+
+        // === PRESET PRAISE LAMA (Tetap dipertahankan) ===
         MotionPreset("cartoon-beat-up", "Cartoon Beat-Up", MotionCategory.PRAISE, 360, "Squash & stretch ala kartun 2D"),
         MotionPreset("punch-pop", "Punch Pop", MotionCategory.PRAISE, 320, "Pop cepat dengan bounce ala CapCut"),
         MotionPreset("kinetic-slide-up", "Kinetic Slide Up", MotionCategory.PRAISE, 300, "Naik tegas dari bawah"),
@@ -41,6 +64,27 @@ object MotionRegistry {
     )
 
     val WORSHIP_PRESETS = listOf(
+        // === CAPCUT STYLE BUNDLES (Dari Video Referensi & Tambahan) ===
+        MotionPreset("modern-glow", "Modern Glow", MotionCategory.WORSHIP, 900, "Tracking lebar + blur rise sinematik", 180, "jakarta-sans"),
+        MotionPreset("silk-serif", "Silk Serif", MotionCategory.WORSHIP, 1100, "Serif elegan + graceful blur fade per baris", 250, "serif-editorial"),
+        MotionPreset("bilingual-clean", "Bilingual Clean", MotionCategory.WORSHIP, 650, "Condensed putih + baris 2 warna emas", 100, "condensed-impact"),
+        MotionPreset("typewriter-clip", "Typewriter Clip", MotionCategory.WORSHIP, 800, "Monospace box gelap + clip reveal", 220, "mono-stage"),
+        MotionPreset("minimal-cinema", "Minimal Cinema", MotionCategory.WORSHIP, 1200, "Font tipis + tracking-expand halus", 160, "dm-sans"),
+        MotionPreset("gold-luxury", "Gold Luxury", MotionCategory.WORSHIP, 950, "Serif emas gradien + shimmer rise", 180, "classic-hymn"),
+        MotionPreset("glass-pill", "Glass Pill", MotionCategory.WORSHIP, 880, "Kaca buram lembut + drift naik tenang", 180, "jakarta-sans"),
+        MotionPreset("amber-hymnal", "Amber Hymnal", MotionCategory.WORSHIP, 1050, "Serif hangat keemasan + reveal lambat", 220, "classic-hymn"),
+        MotionPreset("editorial-quote", "Editorial Quote", MotionCategory.WORSHIP, 920, "Garis samping elegan + fade geser halus", 200, "serif-editorial"),
+        MotionPreset("aurora-drift", "Aurora Drift", MotionCategory.WORSHIP, 1100, "Tracking lebar + pendar aura kebiruan halus", 190, "dm-sans"),
+
+        // === KINETIC MOTION BARU ===
+        MotionPreset("curtain-wipe-center", "Center Wipe", MotionCategory.WORSHIP, 850, "Terbuka simetris dari tengah ke samping", 160),
+        MotionPreset("letter-breathe", "Letter Breathe", MotionCategory.WORSHIP, 1150, "Jarak huruf merapat perlahan ke fokus", 180),
+        MotionPreset("dusk-descent", "Dusk Descent", MotionCategory.WORSHIP, 950, "Turun halus bagai cahaya senja", 200),
+        MotionPreset("floating-horizon", "Floating Horizon", MotionCategory.WORSHIP, 1050, "Mengapung ringan dari kanan ke kiri", 210),
+        MotionPreset("soft-tilt-rise", "Soft Tilt Rise", MotionCategory.WORSHIP, 900, "Miring sangat halus sambil terangkat", 190),
+        MotionPreset("halo-reveal", "Halo Reveal", MotionCategory.WORSHIP, 1000, "Muncul dengan zoom mikro & pendar lembut", 170),
+
+        // === PRESET WORSHIP LAMA (Tetap dipertahankan) ===
         MotionPreset("soft-breath-fade", "Soft Breath Fade", MotionCategory.WORSHIP, 800, "Fade pelan dengan drift tipis"),
         MotionPreset("candlelight-blur", "Candlelight Blur-In", MotionCategory.WORSHIP, 850, "Blur halus ke fokus penuh"),
         MotionPreset("horizon-glide", "Horizon Glide", MotionCategory.WORSHIP, 900, "Geser horizontal sangat pelan"),

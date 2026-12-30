@@ -49,7 +49,7 @@ fun SongStylePickerBottomSheet(
     val surfaceHigh = Color(0xFF2B351F)       // surface-container-high
     val outlineVariant = Color(0xFF364228)    // outline-variant
     val primaryLime = Color(0xFFB9E816)       // primary
-    val onPrimary = Color(0xFF141D0B)         // on-primary
+    val onPrimary = Color(0xFF141D0B)         // on-primary (hitam olive)
     val onSurface = Color(0xFFFFFFFF)         // on-surface
     val onSurfaceVariant = Color(0xFFA8B39F)  // on-surface-variant
 
@@ -95,11 +95,16 @@ fun SongStylePickerBottomSheet(
                     ),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
                 ) {
-                    Text("Simpan", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(
+                        text = "Simpan",
+                        color = onPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
+                    )
                 }
             }
 
-            // Hero Preview Card (rounded xl = 28dp / inner md = 16dp)
+            // Hero Preview Card
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -133,7 +138,18 @@ fun SongStylePickerBottomSheet(
                     onSurface = onSurface
                 ) {
                     draft = draft.copy(
-                        motion = draft.motion.copy(category = MotionCategory.NONE, presetId = "none")
+                        motion = draft.motion.copy(
+                            category = MotionCategory.NONE,
+                            presetId = "none",
+                            lineStaggerMs = 0
+                        ),
+                        font = draft.font.copy(
+                            isAllCaps = false,
+                            isItalic = false,
+                            boxPreset = TextBoxPreset.NONE,
+                            skewTiltDeg = 0f,
+                            shadowPreset = ShadowPreset.SOFT
+                        )
                     )
                     replayTick++
                 }
@@ -161,7 +177,7 @@ fun SongStylePickerBottomSheet(
                 }
             }
 
-            // Grid Motion Preset (rounded md = 16dp)
+            // Grid Motion Preset (1 tap = auto set motion + font + atribut CapCut)
             val presets = MotionRegistry.byCategory(activeTab)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -183,12 +199,7 @@ fun SongStylePickerBottomSheet(
                                 shape = RoundedCornerShape(16.dp)
                             )
                             .clickable {
-                                draft = draft.copy(
-                                    motion = draft.motion.copy(
-                                        category = preset.category,
-                                        presetId = preset.id
-                                    )
-                                )
+                                draft = applyPresetBundle(draft, preset)
                                 replayTick++
                             }
                             .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -212,7 +223,7 @@ fun SongStylePickerBottomSheet(
                 }
             }
 
-            // Font Style Selector
+            // Font Style Selector (override manual jika ingin ganti font saja)
             Text(
                 text = "Font Style",
                 fontSize = 14.sp,
@@ -232,6 +243,7 @@ fun SongStylePickerBottomSheet(
                         onSurface = onSurface
                     ) {
                         draft = draft.copy(font = draft.font.copy(fontId = font.id))
+                        replayTick++
                     }
                 }
             }
@@ -268,6 +280,249 @@ fun SongStylePickerBottomSheet(
             }
         }
     }
+}
+
+private fun applyPresetBundle(
+    current: SongVisualStyle,
+    preset: MotionPreset
+): SongVisualStyle {
+    val updatedMotion = current.motion.copy(
+        category = preset.category,
+        presetId = preset.id,
+        lineStaggerMs = preset.defaultLineStaggerMs
+    )
+
+    val updatedFont = when (preset.id) {
+        "pop-sticker" -> current.font.copy(
+            fontId = "condensed-impact",
+            weight = 800,
+            trackingEm = 0.02f,
+            shadowPreset = ShadowPreset.HARD_OFFSET,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            accentColorHex = "#FFE047",
+            boxPreset = TextBoxPreset.PILL_SOLID,
+            skewTiltDeg = -1.5f
+        )
+        "street-italic" -> current.font.copy(
+            fontId = "montserrat-italic",
+            weight = 900,
+            trackingEm = -0.02f,
+            shadowPreset = ShadowPreset.STRONG,
+            isAllCaps = true,
+            isItalic = true,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "youth-playful" -> current.font.copy(
+            fontId = "fredoka-bold",
+            weight = 700,
+            trackingEm = 0.03f,
+            shadowPreset = ShadowPreset.HARD_OFFSET,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = -1.8f
+        )
+        "chunky-3d" -> current.font.copy(
+            fontId = "anton-display",
+            weight = 900,
+            trackingEm = 0.02f,
+            shadowPreset = ShadowPreset.HARD_OFFSET,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            accentColorHex = "#FFE047",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "neon-night" -> current.font.copy(
+            fontId = "montserrat-italic",
+            weight = 800,
+            trackingEm = 0.07f,
+            shadowPreset = ShadowPreset.STRONG,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "modern-glow" -> current.font.copy(
+            fontId = "jakarta-sans",
+            weight = 700,
+            trackingEm = 0.08f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "silk-serif" -> current.font.copy(
+            fontId = "serif-editorial",
+            weight = 500,
+            trackingEm = 0.14f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFF9F2",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "bilingual-clean" -> current.font.copy(
+            fontId = "condensed-impact",
+            weight = 700,
+            trackingEm = 0.06f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            accentColorHex = "#E6B86A",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "typewriter-clip" -> current.font.copy(
+            fontId = "mono-stage",
+            weight = 700,
+            trackingEm = 0.04f,
+            shadowPreset = ShadowPreset.NONE,
+            isAllCaps = false,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.TAPE_DARK,
+            skewTiltDeg = 0f
+        )
+        "minimal-cinema" -> current.font.copy(
+            fontId = "dm-sans",
+            weight = 300,
+            trackingEm = 0.22f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "gold-luxury" -> current.font.copy(
+            fontId = "classic-hymn",
+            weight = 700,
+            trackingEm = 0.09f,
+            shadowPreset = ShadowPreset.STRONG,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFE082",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "retro-vhs" -> current.font.copy(
+            fontId = "mono-stage",
+            weight = 700,
+            trackingEm = 0.06f,
+            shadowPreset = ShadowPreset.STRONG,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            accentColorHex = "#80F5FF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "comic-boom" -> current.font.copy(
+            fontId = "anton-display",
+            weight = 900,
+            trackingEm = 0.03f,
+            shadowPreset = ShadowPreset.HARD_OFFSET,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            accentColorHex = "#FFE047",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = -2.2f
+        )
+        "banner-ribbon" -> current.font.copy(
+            fontId = "condensed-impact",
+            weight = 800,
+            trackingEm = 0.05f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = true,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = -1.2f
+        )
+        "spotlight-strobe" -> current.font.copy(
+            fontId = "montserrat-italic",
+            weight = 900,
+            trackingEm = 0.04f,
+            shadowPreset = ShadowPreset.STRONG,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "glass-pill" -> current.font.copy(
+            fontId = "jakarta-sans",
+            weight = 600,
+            trackingEm = 0.04f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = false,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "amber-hymnal" -> current.font.copy(
+            fontId = "classic-hymn",
+            weight = 600,
+            trackingEm = 0.08f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#FFD59E",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "editorial-quote" -> current.font.copy(
+            fontId = "serif-editorial",
+            weight = 500,
+            trackingEm = 0.06f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = false,
+            isItalic = false,
+            textColorHex = "#FFFFFF",
+            accentColorHex = "#E6B86A",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        "aurora-drift" -> current.font.copy(
+            fontId = "dm-sans",
+            weight = 500,
+            trackingEm = 0.12f,
+            shadowPreset = ShadowPreset.SOFT,
+            isAllCaps = true,
+            isItalic = false,
+            textColorHex = "#E8FBFF",
+            boxPreset = TextBoxPreset.NONE,
+            skewTiltDeg = 0f
+        )
+        else -> {
+            // Preset lama & kinetic baru: hanya ganti font jika ada recommendedFontId, reset box/tilt/italic
+            current.font.copy(
+                fontId = preset.recommendedFontId ?: current.font.fontId,
+                isItalic = false,
+                boxPreset = TextBoxPreset.NONE,
+                skewTiltDeg = 0f
+            )
+        }
+    }
+
+    return current.copy(
+        motion = updatedMotion,
+        font = updatedFont
+    )
 }
 
 @Composable
