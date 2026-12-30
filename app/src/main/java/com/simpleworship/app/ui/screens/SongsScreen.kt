@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -407,11 +406,9 @@ private fun SongsMobileLayout(
         Spacer(modifier = Modifier.height(10.dp))
 
         LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .navigationBarsPadding(),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = 104.dp)
+            contentPadding = PaddingValues(bottom = 24.dp)
         ) {
             if (isSearchingOnline || !onlineSearchError.isNullOrBlank() || onlineResults.isNotEmpty()) {
                 item(key = "online_search_section") {

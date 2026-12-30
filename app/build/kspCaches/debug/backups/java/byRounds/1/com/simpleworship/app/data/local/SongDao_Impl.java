@@ -46,7 +46,7 @@ public final class SongDao_Impl implements SongDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `songs` (`id`,`title`,`artist`,`slidesJson`,`createdAt`,`updatedAt`) VALUES (nullif(?, 0),?,?,?,?,?)";
+        return "INSERT OR REPLACE INTO `songs` (`id`,`title`,`artist`,`slidesJson`,`styleJson`,`createdAt`,`updatedAt`) VALUES (nullif(?, 0),?,?,?,?,?,?)";
       }
 
       @Override
@@ -56,8 +56,9 @@ public final class SongDao_Impl implements SongDao {
         statement.bindString(2, entity.getTitle());
         statement.bindString(3, entity.getArtist());
         statement.bindString(4, entity.getSlidesJson());
-        statement.bindLong(5, entity.getCreatedAt());
-        statement.bindLong(6, entity.getUpdatedAt());
+        statement.bindString(5, entity.getStyleJson());
+        statement.bindLong(6, entity.getCreatedAt());
+        statement.bindLong(7, entity.getUpdatedAt());
       }
     };
     this.__deletionAdapterOfSongEntity = new EntityDeletionOrUpdateAdapter<SongEntity>(__db) {
@@ -77,7 +78,7 @@ public final class SongDao_Impl implements SongDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "UPDATE OR ABORT `songs` SET `id` = ?,`title` = ?,`artist` = ?,`slidesJson` = ?,`createdAt` = ?,`updatedAt` = ? WHERE `id` = ?";
+        return "UPDATE OR ABORT `songs` SET `id` = ?,`title` = ?,`artist` = ?,`slidesJson` = ?,`styleJson` = ?,`createdAt` = ?,`updatedAt` = ? WHERE `id` = ?";
       }
 
       @Override
@@ -87,9 +88,10 @@ public final class SongDao_Impl implements SongDao {
         statement.bindString(2, entity.getTitle());
         statement.bindString(3, entity.getArtist());
         statement.bindString(4, entity.getSlidesJson());
-        statement.bindLong(5, entity.getCreatedAt());
-        statement.bindLong(6, entity.getUpdatedAt());
-        statement.bindLong(7, entity.getId());
+        statement.bindString(5, entity.getStyleJson());
+        statement.bindLong(6, entity.getCreatedAt());
+        statement.bindLong(7, entity.getUpdatedAt());
+        statement.bindLong(8, entity.getId());
       }
     };
   }
@@ -181,6 +183,7 @@ public final class SongDao_Impl implements SongDao {
           final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
           final int _cursorIndexOfArtist = CursorUtil.getColumnIndexOrThrow(_cursor, "artist");
           final int _cursorIndexOfSlidesJson = CursorUtil.getColumnIndexOrThrow(_cursor, "slidesJson");
+          final int _cursorIndexOfStyleJson = CursorUtil.getColumnIndexOrThrow(_cursor, "styleJson");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
           final List<SongEntity> _result = new ArrayList<SongEntity>(_cursor.getCount());
@@ -194,11 +197,13 @@ public final class SongDao_Impl implements SongDao {
             _tmpArtist = _cursor.getString(_cursorIndexOfArtist);
             final String _tmpSlidesJson;
             _tmpSlidesJson = _cursor.getString(_cursorIndexOfSlidesJson);
+            final String _tmpStyleJson;
+            _tmpStyleJson = _cursor.getString(_cursorIndexOfStyleJson);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
             final long _tmpUpdatedAt;
             _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
-            _item = new SongEntity(_tmpId,_tmpTitle,_tmpArtist,_tmpSlidesJson,_tmpCreatedAt,_tmpUpdatedAt);
+            _item = new SongEntity(_tmpId,_tmpTitle,_tmpArtist,_tmpSlidesJson,_tmpStyleJson,_tmpCreatedAt,_tmpUpdatedAt);
             _result.add(_item);
           }
           return _result;
@@ -259,6 +264,7 @@ public final class SongDao_Impl implements SongDao {
           final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
           final int _cursorIndexOfArtist = CursorUtil.getColumnIndexOrThrow(_cursor, "artist");
           final int _cursorIndexOfSlidesJson = CursorUtil.getColumnIndexOrThrow(_cursor, "slidesJson");
+          final int _cursorIndexOfStyleJson = CursorUtil.getColumnIndexOrThrow(_cursor, "styleJson");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
           final SongEntity _result;
@@ -271,11 +277,13 @@ public final class SongDao_Impl implements SongDao {
             _tmpArtist = _cursor.getString(_cursorIndexOfArtist);
             final String _tmpSlidesJson;
             _tmpSlidesJson = _cursor.getString(_cursorIndexOfSlidesJson);
+            final String _tmpStyleJson;
+            _tmpStyleJson = _cursor.getString(_cursorIndexOfStyleJson);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
             final long _tmpUpdatedAt;
             _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
-            _result = new SongEntity(_tmpId,_tmpTitle,_tmpArtist,_tmpSlidesJson,_tmpCreatedAt,_tmpUpdatedAt);
+            _result = new SongEntity(_tmpId,_tmpTitle,_tmpArtist,_tmpSlidesJson,_tmpStyleJson,_tmpCreatedAt,_tmpUpdatedAt);
           } else {
             _result = null;
           }

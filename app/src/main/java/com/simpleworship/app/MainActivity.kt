@@ -66,6 +66,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +79,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -207,16 +209,23 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .padding(bottom = 86.dp)
+                    .padding(bottom = 72.dp)
             )
         }
     ) { innerPadding ->
         val isTablet = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp >= 600.dp
+        val view = LocalView.current
+        if (!view.isInEditMode) {
+            SideEffect {
+                val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !isTablet
+            }
+        }
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(OliveBgDark)
+                .background(if (isTablet) OliveBgDark else OliveWhiteSecondary)
                 .padding(innerPadding)
         ) {
             if (isTablet) {
@@ -251,10 +260,17 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
                     }
                 }
             } else {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(OliveWhiteSecondary)
+                ) {
                     Column(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                            .background(OliveBgDark)
                             .statusBarsPadding()
                     ) {
                         OliveMobileTopBar(
@@ -304,9 +320,9 @@ private fun SimpleWorshipMainRoot(viewModel: MainViewModel) {
                         selectedTab = selectedTab,
                         onSelectTab = { selectedTab = it },
                         modifier = Modifier
-                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .background(OliveWhiteSecondary)
                             .navigationBarsPadding()
-                            .padding(horizontal = 20.dp, vertical = 12.dp)
                     )
                 }
             }
@@ -910,9 +926,8 @@ private fun OliveFloatingPillBottomNav(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)
-            .clip(CircleShape)
             .background(OliveWhiteSecondary)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
