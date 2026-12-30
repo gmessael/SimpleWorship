@@ -187,6 +187,22 @@ object StageHtmlTemplate {
       margin: 0.08em 0;
       will-change: transform, opacity, filter, clip-path, letter-spacing;
     }
+    .sw-bible-ref-wrap {
+      display: block;
+      margin-top: 0.28em;
+    }
+    .current-lyrics .sw-bible-ref,
+    .current-lyrics .sw-line.sw-bible-ref {
+      display: inline-block;
+      color: #FFD600 !important;
+      -webkit-text-fill-color: #FFD600 !important;
+      font-style: italic !important;
+      font-size: 0.75em !important;
+      font-weight: 600;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
     .status-note {
       font-size: clamp(16px, 2.4vw, 24px);
       font-weight: 600;
@@ -247,17 +263,48 @@ object StageHtmlTemplate {
     }
 
     /* === CAPCUT STYLE BUNDLES (AUDIENCE MODE) === */
-    .style-pop-sticker .sw-line {
-      font-family: 'Oswald', sans-serif;
-      text-transform: uppercase;
-      padding: 0.06em 0.35em;
-      border-radius: 8px;
-      border: 3px solid #FFFFFF;
-      box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.38);
-      animation: swPopIn 450ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+    .style-pop-sticker .sw-line-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.22em 0.24em;
+      margin: 0.14em 0;
+      perspective: 900px;
     }
-    .style-pop-sticker .sw-line-wrap:nth-child(odd) .sw-line { background: #0D47A1; color: #FFE047; transform: rotate(-1.5deg); }
-    .style-pop-sticker .sw-line-wrap:nth-child(even) .sw-line { background: #E53935; color: #FFFFFF; transform: rotate(1.2deg); }
+    .style-pop-sticker .sw-sticker {
+      display: inline-block;
+      font-family: 'Oswald', 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.06;
+      padding: 0.06em 0.26em;
+      border-radius: 5px;
+      border: 3.5px solid #111111;
+      box-shadow: 4px 4px 0 #111111;
+      will-change: transform, opacity;
+      transform: rotate(var(--tilt, -2deg));
+      animation: swStickerSlap 420ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+    }
+    .style-pop-sticker .sw-sticker-a {
+      background: #FFFFFF;
+      color: #E63946;
+      border-color: #111111;
+    }
+    .style-pop-sticker .sw-sticker-b {
+      background: #1D3557;
+      color: #FFE047;
+      border-color: #FFFFFF;
+    }
+    .style-pop-sticker .sw-sticker-c {
+      background: #FFFFFF;
+      color: #0077B6;
+      border-color: #111111;
+    }
+    .style-pop-sticker .sw-line.sw-bible-ref {
+      animation: swLiftFade 420ms ease-out both;
+    }
 
     .style-street-italic .sw-line {
       font-family: 'Montserrat', sans-serif;
@@ -294,11 +341,10 @@ object StageHtmlTemplate {
     .style-chunky-3d .sw-line {
       font-family: 'Archivo Black', sans-serif;
       text-transform: uppercase;
+      color: #FFE047;
       text-shadow: 0 3px 0 #111, 0 6px 0 #000, 0 12px 24px rgba(0,0,0,0.55);
-      animation: swPopUp3D 520ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+      animation: swPopUp3D 520ms cubic-bezier(0.2, 1.2, 0.4, 1) both, swChunkyBreathe 3200ms ease-in-out infinite;
     }
-    .style-chunky-3d .sw-line-wrap:nth-child(odd) .sw-line { color: #FFE047; }
-    .style-chunky-3d .sw-line-wrap:nth-child(even) .sw-line { color: #FFFFFF; }
 
     .style-silk-serif .sw-line {
       font-family: 'Cinzel', serif;
@@ -532,6 +578,16 @@ object StageHtmlTemplate {
       0% { opacity: 0; transform: scale(0.45) rotate(-4deg); }
       100% { opacity: 1; }
     }
+    @keyframes swStickerSlap {
+      0% {
+        opacity: 0;
+        transform: translateX(var(--slap-x, -24px)) scale(0.6) rotate(calc(var(--tilt, -2deg) * 2.2));
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1) rotate(var(--tilt, -2deg));
+      }
+    }
     @keyframes swSkewSlide {
       0% { opacity: 0; transform: translateX(-48px) skewX(-18deg); }
       100% { opacity: 1; transform: translateX(0) skewX(0); }
@@ -547,6 +603,18 @@ object StageHtmlTemplate {
     @keyframes swPopUp3D {
       0% { opacity: 0; transform: translateY(38px) scale(0.8); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes swChunkyBreathe {
+      0%, 100% {
+        color: #FFE047;
+        transform: scale(1);
+        letter-spacing: 0.02em;
+      }
+      50% {
+        color: #FFFFFF;
+        transform: scale(1.05);
+        letter-spacing: 0.055em;
+      }
     }
     @keyframes swSilkFade {
       0% { opacity: 0; filter: blur(18px); transform: translateY(8px); }
@@ -897,8 +965,11 @@ object StageHtmlTemplate {
       'veil-dissolve': 'motion-veil-dissolve'
     };
 
+    const POP_STICKER_CLASSES = ['sw-sticker-a', 'sw-sticker-b', 'sw-sticker-c'];
+    const POP_STICKER_TILTS = [-2.5, 1.5, -1.5, 2.0];
+
     const MOTION_DURATION_MS = {
-      'pop-sticker': 450, 'street-italic': 500, 'youth-playful': 480, 'chunky-3d': 520,
+      'pop-sticker': 420, 'street-italic': 500, 'youth-playful': 480, 'chunky-3d': 520,
       'neon-night': 700, 'retro-vhs': 420, 'comic-boom': 460, 'banner-ribbon': 440,
       'spotlight-strobe': 380, 'flip-3d-x': 460, 'swing-pendulum': 520, 'whip-pan-right': 320,
       'rubber-stretch': 400, 'spiral-pop': 440, 'domino-drop': 420, 'cartoon-beat-up': 360,
@@ -1039,29 +1110,126 @@ object StageHtmlTemplate {
           el.classList.add(cls);
 
           const baseDuration = MOTION_DURATION_MS[presetId];
-          const spans = el.querySelectorAll('.sw-line');
-          for (let i = 0; i < spans.length; i++) {
-            if (baseDuration) {
-              spans[i].style.animationDuration = Math.round(baseDuration / speed) + 'ms';
+          const targets = presetId === 'pop-sticker'
+            ? el.querySelectorAll('.sw-sticker, .sw-bible-ref')
+            : el.querySelectorAll('.sw-line');
+          for (let i = 0; i < targets.length; i++) {
+            const delayMs = Math.round((i * staggerMs) / speed);
+            if (presetId === 'chunky-3d') {
+              const entryMs = Math.round((baseDuration || 520) / speed);
+              const breatheMs = Math.round(3200 / speed);
+              targets[i].style.animationDuration = entryMs + 'ms, ' + breatheMs + 'ms';
+              targets[i].style.animationDelay = delayMs + 'ms, ' + (delayMs + entryMs) + 'ms';
+            } else {
+              if (baseDuration) {
+                targets[i].style.animationDuration = Math.round(baseDuration / speed) + 'ms';
+              }
+              targets[i].style.animationDelay = delayMs + 'ms';
             }
-            spans[i].style.animationDelay = Math.round((i * staggerMs) / speed) + 'ms';
           }
         }
       }
     }
 
-    function renderLinesInto(el, text) {
+    function splitBibleReference(rawText) {
+      const text = rawText || '';
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      if (lines.length < 2) {
+        return { bodyLines: text.split('\n'), ref: null };
+      }
+
+      const refRegex = /^[\s—–\-\(]*([1-3]\s+)?[A-Za-zÀ-ÿ\s.\-]+\s+\d+:\d+(?:-\d+)?[\s\)\]]*$/;
+      const trimRef = s => s.replace(/^[\s—–\-\(]+|[\s—–\-\)\]]+$/g, '');
+
+      const firstLine = lines[0];
+      const lastLine = lines[lines.length - 1];
+
+      if (refRegex.test(firstLine)) {
+        return { bodyLines: lines.slice(1), ref: trimRef(firstLine) };
+      }
+      if (refRegex.test(lastLine)) {
+        return { bodyLines: lines.slice(0, -1), ref: trimRef(lastLine) };
+      }
+      return { bodyLines: text.split('\n'), ref: null };
+    }
+
+    function splitIntoStickerChunks(line) {
+      const words = (line || '').trim().split(/\s+/).filter(w => w.length > 0);
+      if (words.length === 0) return [];
+      if (words.length <= 4) return words;
+
+      const chunks = [];
+      let i = 0;
+      while (i < words.length) {
+        const current = words[i];
+        if (i + 1 < words.length && current.length <= 3) {
+          chunks.push(current + ' ' + words[i + 1]);
+          i += 2;
+        } else {
+          chunks.push(current);
+          i += 1;
+        }
+      }
+      return chunks;
+    }
+
+    function renderLinesInto(el, text, isPopSticker) {
       el.innerHTML = '';
-      const lines = (text || '').split('\n');
+      const parsed = splitBibleReference(text);
+      const lines = parsed.bodyLines;
+      let stickerIdx = 0;
       for (let i = 0; i < lines.length; i++) {
         const wrap = document.createElement('div');
         wrap.className = 'sw-line-wrap';
-        const span = document.createElement('span');
-        span.className = 'sw-line';
-        span.textContent = lines[i];
-        wrap.appendChild(span);
+        if (isPopSticker) {
+          const chunks = splitIntoStickerChunks(lines[i].toUpperCase());
+          for (let j = 0; j < chunks.length; j++) {
+            const span = document.createElement('span');
+            const colorCls = POP_STICKER_CLASSES[stickerIdx % POP_STICKER_CLASSES.length];
+            const tiltDeg = POP_STICKER_TILTS[stickerIdx % POP_STICKER_TILTS.length];
+            const slapX = (stickerIdx % 2 === 0 ? -24 : 24) + 'px';
+            span.className = 'sw-sticker ' + colorCls;
+            span.style.setProperty('--tilt', tiltDeg + 'deg');
+            span.style.setProperty('--slap-x', slapX);
+            span.textContent = chunks[j];
+            wrap.appendChild(span);
+            stickerIdx++;
+          }
+        } else {
+          const span = document.createElement('span');
+          span.className = 'sw-line';
+          span.textContent = lines[i];
+          wrap.appendChild(span);
+        }
         el.appendChild(wrap);
       }
+      if (parsed.ref) {
+        const refWrap = document.createElement('div');
+        refWrap.className = 'sw-line-wrap sw-bible-ref-wrap';
+        const refSpan = document.createElement('span');
+        refSpan.className = 'sw-line sw-bible-ref';
+        refSpan.textContent = parsed.ref;
+        refWrap.appendChild(refSpan);
+        el.appendChild(refWrap);
+      }
+    }
+
+    function renderStageText(el, text) {
+      const parsed = splitBibleReference(text);
+      if (!parsed.ref) {
+        el.textContent = text || '';
+        return;
+      }
+      el.innerHTML = '';
+      const bodyNode = document.createTextNode(parsed.bodyLines.join('\n'));
+      el.appendChild(bodyNode);
+      const refWrap = document.createElement('div');
+      refWrap.className = 'sw-bible-ref-wrap';
+      const refSpan = document.createElement('span');
+      refSpan.className = 'sw-bible-ref';
+      refSpan.textContent = parsed.ref;
+      refWrap.appendChild(refSpan);
+      el.appendChild(refWrap);
     }
 
     function render(data) {
@@ -1089,10 +1257,10 @@ object StageHtmlTemplate {
           : '';
       } else if (currentMode === 'audience') {
         if (slideKey !== lastSlideKey) {
-          renderLinesInto(currentEl, data.currentText || '');
+          renderLinesInto(currentEl, data.currentText || '', stylePreset === 'pop-sticker');
         }
       } else {
-        currentEl.textContent = data.currentText || '';
+        renderStageText(currentEl, data.currentText || '');
       }
 
       applyAudienceTypography(currentEl, data, slideKey);

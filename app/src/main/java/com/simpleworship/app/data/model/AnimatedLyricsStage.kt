@@ -1,16 +1,23 @@
 package com.simpleworship.app.data.model
 
 import android.os.Build
+import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -23,7 +30,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
@@ -68,6 +77,36 @@ fun AnimatedLyricStage(
         parseHexColor(fontStyle.accentColorHex, Color(0xFFFFE047))
     }
 
+    val isChunky3d = preset.id == "chunky-3d"
+    val chunkyBreathColor = if (isChunky3d) {
+        val infiniteTransition = rememberInfiniteTransition(label = "chunky3d_color")
+        infiniteTransition.animateColor(
+            initialValue = Color(0xFFFFE047),
+            targetValue = Color.White,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "chunky3d_breathColor"
+        ).value
+    } else {
+        Color(0xFFFFE047)
+    }
+    val chunkyBreathScale = if (isChunky3d) {
+        val infiniteTransition = rememberInfiniteTransition(label = "chunky3d_scale")
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.045f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "chunky3d_breathScale"
+        ).value
+    } else {
+        1f
+    }
+
     val shadow = when (preset.id) {
         "neon-night" -> Shadow(Color(0xFF00E5FF), Offset(0f, 0f), 22f)
         "retro-vhs" -> Shadow(Color(0xFFFF2A85), Offset(4f, 0f), 6f)
@@ -90,6 +129,21 @@ fun AnimatedLyricStage(
         preset.id == "banner-ribbon" || preset.id == "comic-boom" -> 7.dp
         preset.id == "glass-pill" -> 6.dp
         else -> 4.dp
+    }
+
+    if (preset.id == "pop-sticker") {
+        PopStickerCutoutStage(
+            lines = lines,
+            slideKey = slideKey,
+            speed = motion.speed.coerceIn(0.6f, 1.6f),
+            baseStaggerMs = motion.lineStaggerMs.coerceIn(40, 180),
+            durationMs = duration.coerceAtLeast(220),
+            amp = amp,
+            fontFamily = fontFamily,
+            fontSize = fontSize,
+            modifier = modifier
+        )
+        return
     }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -712,7 +766,8 @@ fun AnimatedLyricStage(
 
                 // Tentukan warna per baris khusus style bundle
                 val lineColor = when (preset.id) {
-                    "pop-sticker", "chunky-3d", "comic-boom" -> if (index % 2 == 0) accentTextColor else Color.White
+                    "pop-sticker", "comic-boom" -> if (index % 2 == 0) accentTextColor else Color.White
+                    "chunky-3d" -> chunkyBreathColor
                     "retro-vhs" -> if (index % 2 == 0) Color(0xFF80F5FF) else Color.White
                     "banner-ribbon" -> Color.White
                     "bilingual-clean" -> if (index == 1) Color(0xFFE6B86A) else Color.White
@@ -727,8 +782,8 @@ fun AnimatedLyricStage(
                 val lineBoxModifier = Modifier
                     .graphicsLayer {
                         this.alpha = alpha.value
-                        this.scaleX = scaleX.value
-                        this.scaleY = scaleY.value
+                        this.scaleX = scaleX.value * (if (isChunky3d) chunkyBreathScale else 1f)
+                        this.scaleY = scaleY.value * (if (isChunky3d) chunkyBreathScale else 1f)
                         this.translationX = translationX.value
                         this.translationY = translationY.value
                         this.rotationX = rotationX.value
@@ -839,6 +894,145 @@ fun AnimatedLyricStage(
             }
         }
     }
+}
+
+private val POP_STICKER_PALETTES = listOf(
+    Triple(Color(0xFFFFFFFF), Color(0xFFE63946), Color(0xFF111111)), // A: Putih + Merah + Border Hitam
+    Triple(Color(0xFF1D3557), Color(0xFFFFE047), Color(0xFFFFFFFF)), // B: Biru Tua + Kuning + Border Putih
+    Triple(Color(0xFFFFFFFF), Color(0xFF0077B6), Color(0xFF111111))  // C: Putih + Biru/Teal + Border Hitam
+)
+
+private val POP_STICKER_TILTS = listOf(-2.5f, 1.5f, -1.5f, 2.0f)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PopStickerCutoutStage(
+    lines: List<String>,
+    slideKey: Any,
+    speed: Float,
+    baseStaggerMs: Int,
+    durationMs: Int,
+    amp: Float,
+    fontFamily: FontFamily,
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier
+) {
+    val stickerLines = remember(lines) {
+        lines.map { splitIntoStickerChunks(it.uppercase()) }.filter { it.isNotEmpty() }
+    }
+
+    val stickerGapH = (fontSize.value * 0.24f).coerceIn(5f, 14f).dp
+    val stickerGapV = (fontSize.value * 0.22f).coerceIn(5f, 12f).dp
+    val padH = (fontSize.value * 0.28f).coerceIn(6f, 16f).dp
+    val padV = (fontSize.value * 0.12f).coerceIn(2f, 8f).dp
+    val borderWidth = (fontSize.value * 0.085f).coerceIn(2f, 3.5f).dp
+    val cornerRadius = (fontSize.value * 0.15f).coerceIn(4f, 6f).dp
+    val shadowOffset = (fontSize.value * 0.11f).coerceIn(2.5f, 5f).dp
+
+    val slapEasing = remember { CubicBezierEasing(0.22f, 1.4f, 0.36f, 1f) }
+    val stepDelayMs = (baseStaggerMs / speed).toLong().coerceAtLeast(45L)
+
+    Box(
+        modifier = modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(stickerGapV)
+        ) {
+            var globalIndex = 0
+            stickerLines.forEach { chunks ->
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(stickerGapH, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(stickerGapV, Alignment.CenterVertically)
+                ) {
+                    chunks.forEach { word ->
+                        val stickerIdx = globalIndex++
+                        val (stickerBg, stickerFg, stickerBorder) = POP_STICKER_PALETTES[stickerIdx % POP_STICKER_PALETTES.size]
+                        val targetRot = POP_STICKER_TILTS[stickerIdx % POP_STICKER_TILTS.size]
+                        val dir = if (stickerIdx % 2 == 0) -1f else 1f
+
+                        val alpha = remember(slideKey, stickerIdx) { Animatable(0f) }
+                        val scale = remember(slideKey, stickerIdx) { Animatable(0.6f) }
+                        val translationX = remember(slideKey, stickerIdx) { Animatable(dir * 24f * amp) }
+                        val rotationZ = remember(slideKey, stickerIdx) { Animatable(targetRot * 2.2f) }
+
+                        LaunchedEffect(slideKey, stickerIdx, speed, amp) {
+                            alpha.snapTo(0f)
+                            scale.snapTo(0.6f)
+                            translationX.snapTo(dir * 24f * amp)
+                            rotationZ.snapTo(targetRot * 2.2f)
+
+                            delay(stickerIdx * stepDelayMs)
+
+                            launch { alpha.animateTo(1f, tween((durationMs * 0.32f).toInt())) }
+                            launch { scale.animateTo(1f, tween(durationMs, easing = slapEasing)) }
+                            launch { translationX.animateTo(0f, tween(durationMs, easing = slapEasing)) }
+                            launch { rotationZ.animateTo(targetRot, tween(durationMs, easing = slapEasing)) }
+                        }
+
+                        val shape = RoundedCornerShape(cornerRadius)
+                        Box(
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    this.alpha = alpha.value
+                                    this.scaleX = scale.value
+                                    this.scaleY = scale.value
+                                    this.translationX = translationX.value * density
+                                    this.rotationZ = rotationZ.value
+                                }
+                                .drawBehind {
+                                    val ox = shadowOffset.toPx()
+                                    val cr = cornerRadius.toPx()
+                                    drawRoundRect(
+                                        color = Color(0xFF111111),
+                                        topLeft = Offset(ox, ox),
+                                        size = size,
+                                        cornerRadius = CornerRadius(cr, cr)
+                                    )
+                                }
+                                .background(stickerBg, shape)
+                                .border(borderWidth, stickerBorder, shape)
+                                .padding(horizontal = padH, vertical = padV),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = word,
+                                color = stickerFg,
+                                textAlign = TextAlign.Center,
+                                style = TextStyle(
+                                    fontFamily = fontFamily,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = fontSize,
+                                    letterSpacing = 0.02.em
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun splitIntoStickerChunks(line: String): List<String> {
+    val words = line.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    if (words.isEmpty()) return emptyList()
+    if (words.size <= 4) return words
+
+    val chunks = mutableListOf<String>()
+    var i = 0
+    while (i < words.size) {
+        val current = words[i]
+        if (i + 1 < words.size && current.length <= 3) {
+            chunks.add("$current ${words[i + 1]}")
+            i += 2
+        } else {
+            chunks.add(current)
+            i += 1
+        }
+    }
+    return chunks
 }
 
 private enum class ClipRevealMode {

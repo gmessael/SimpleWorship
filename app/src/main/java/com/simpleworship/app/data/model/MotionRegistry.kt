@@ -24,10 +24,10 @@ object MotionRegistry {
 
     val PRAISE_PRESETS = listOf(
         // === CAPCUT STYLE BUNDLES (Dari Video Referensi & Tambahan) ===
-        MotionPreset("pop-sticker", "Pop Sticker", MotionCategory.PRAISE, 450, "Box warna miring + bounce pop (CapCut)", 90, "condensed-impact"),
+        MotionPreset("pop-sticker", "Pop Sticker", MotionCategory.PRAISE, 420, "Cutout stiker kata ala komik", 90, "condensed-impact"),
         MotionPreset("street-italic", "Street Italic", MotionCategory.PRAISE, 500, "Extra-bold italic + skew slide-in (CapCut)", 110, "montserrat-italic"),
         MotionPreset("youth-playful", "Youth Playful", MotionCategory.PRAISE, 480, "Rounded bold + hard 3D shadow bounce", 90, "fredoka-bold"),
-        MotionPreset("chunky-3d", "Chunky 3D", MotionCategory.PRAISE, 520, "Ultra-bold 3D kuning-putih stagger pop", 130, "anton-display"),
+        MotionPreset("chunky-3d", "Chunky 3D", MotionCategory.PRAISE, 520, "3D breathable kuning-putih megar", 130, "anton-display"),
         MotionPreset("neon-night", "Neon Night", MotionCategory.PRAISE, 700, "Glow neon cyan + flicker glow-in", 120, "montserrat-italic"),
         MotionPreset("retro-vhs", "Retro VHS", MotionCategory.PRAISE, 420, "Glitch snap retro + aksen neon pink-cyan", 100, "mono-stage"),
         MotionPreset("comic-boom", "Comic Boom", MotionCategory.PRAISE, 460, "Hard outline miring + zoom smash kartun", 85, "anton-display"),
