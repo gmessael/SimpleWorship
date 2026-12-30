@@ -45,7 +45,7 @@ public final class SetlistDao_Impl implements SetlistDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `setlist_items` (`id`,`orderIndex`,`type`,`refId`,`title`,`subtitle`,`slidesJson`) VALUES (nullif(?, 0),?,?,?,?,?,?)";
+        return "INSERT OR REPLACE INTO `setlist_items` (`id`,`orderIndex`,`type`,`refId`,`title`,`subtitle`,`slidesJson`,`styleJson`) VALUES (nullif(?, 0),?,?,?,?,?,?,?)";
       }
 
       @Override
@@ -58,6 +58,7 @@ public final class SetlistDao_Impl implements SetlistDao {
         statement.bindString(5, entity.getTitle());
         statement.bindString(6, entity.getSubtitle());
         statement.bindString(7, entity.getSlidesJson());
+        statement.bindString(8, entity.getStyleJson());
       }
     };
     this.__deletionAdapterOfSetlistItemEntity = new EntityDeletionOrUpdateAdapter<SetlistItemEntity>(__db) {
@@ -77,7 +78,7 @@ public final class SetlistDao_Impl implements SetlistDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "UPDATE OR ABORT `setlist_items` SET `id` = ?,`orderIndex` = ?,`type` = ?,`refId` = ?,`title` = ?,`subtitle` = ?,`slidesJson` = ? WHERE `id` = ?";
+        return "UPDATE OR ABORT `setlist_items` SET `id` = ?,`orderIndex` = ?,`type` = ?,`refId` = ?,`title` = ?,`subtitle` = ?,`slidesJson` = ?,`styleJson` = ? WHERE `id` = ?";
       }
 
       @Override
@@ -90,7 +91,8 @@ public final class SetlistDao_Impl implements SetlistDao {
         statement.bindString(5, entity.getTitle());
         statement.bindString(6, entity.getSubtitle());
         statement.bindString(7, entity.getSlidesJson());
-        statement.bindLong(8, entity.getId());
+        statement.bindString(8, entity.getStyleJson());
+        statement.bindLong(9, entity.getId());
       }
     };
   }
@@ -204,6 +206,7 @@ public final class SetlistDao_Impl implements SetlistDao {
           final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
           final int _cursorIndexOfSubtitle = CursorUtil.getColumnIndexOrThrow(_cursor, "subtitle");
           final int _cursorIndexOfSlidesJson = CursorUtil.getColumnIndexOrThrow(_cursor, "slidesJson");
+          final int _cursorIndexOfStyleJson = CursorUtil.getColumnIndexOrThrow(_cursor, "styleJson");
           final List<SetlistItemEntity> _result = new ArrayList<SetlistItemEntity>(_cursor.getCount());
           while (_cursor.moveToNext()) {
             final SetlistItemEntity _item;
@@ -221,7 +224,9 @@ public final class SetlistDao_Impl implements SetlistDao {
             _tmpSubtitle = _cursor.getString(_cursorIndexOfSubtitle);
             final String _tmpSlidesJson;
             _tmpSlidesJson = _cursor.getString(_cursorIndexOfSlidesJson);
-            _item = new SetlistItemEntity(_tmpId,_tmpOrderIndex,_tmpType,_tmpRefId,_tmpTitle,_tmpSubtitle,_tmpSlidesJson);
+            final String _tmpStyleJson;
+            _tmpStyleJson = _cursor.getString(_cursorIndexOfStyleJson);
+            _item = new SetlistItemEntity(_tmpId,_tmpOrderIndex,_tmpType,_tmpRefId,_tmpTitle,_tmpSubtitle,_tmpSlidesJson,_tmpStyleJson);
             _result.add(_item);
           }
           return _result;
@@ -255,6 +260,7 @@ public final class SetlistDao_Impl implements SetlistDao {
           final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
           final int _cursorIndexOfSubtitle = CursorUtil.getColumnIndexOrThrow(_cursor, "subtitle");
           final int _cursorIndexOfSlidesJson = CursorUtil.getColumnIndexOrThrow(_cursor, "slidesJson");
+          final int _cursorIndexOfStyleJson = CursorUtil.getColumnIndexOrThrow(_cursor, "styleJson");
           final List<SetlistItemEntity> _result = new ArrayList<SetlistItemEntity>(_cursor.getCount());
           while (_cursor.moveToNext()) {
             final SetlistItemEntity _item;
@@ -272,7 +278,9 @@ public final class SetlistDao_Impl implements SetlistDao {
             _tmpSubtitle = _cursor.getString(_cursorIndexOfSubtitle);
             final String _tmpSlidesJson;
             _tmpSlidesJson = _cursor.getString(_cursorIndexOfSlidesJson);
-            _item = new SetlistItemEntity(_tmpId,_tmpOrderIndex,_tmpType,_tmpRefId,_tmpTitle,_tmpSubtitle,_tmpSlidesJson);
+            final String _tmpStyleJson;
+            _tmpStyleJson = _cursor.getString(_cursorIndexOfStyleJson);
+            _item = new SetlistItemEntity(_tmpId,_tmpOrderIndex,_tmpType,_tmpRefId,_tmpTitle,_tmpSubtitle,_tmpSlidesJson,_tmpStyleJson);
             _result.add(_item);
           }
           return _result;

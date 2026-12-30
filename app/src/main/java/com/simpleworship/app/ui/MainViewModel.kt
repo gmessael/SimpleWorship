@@ -24,6 +24,8 @@ import com.simpleworship.app.data.repository.OnlineSongRepository
 import com.simpleworship.app.data.repository.OnlineSongResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.simpleworship.app.data.local.SongStyleCodec
+import com.simpleworship.app.data.model.SongVisualStyle
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -146,6 +148,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             activeItem?.subtitle.orEmpty()
         }
+        val effectiveVisualStyle = if (flags.overrideBibleTitle != null) {
+            settings.visualStyle
+        } else {
+            activeItem?.let { SongStyleCodec.decode(it.styleJson) } ?: settings.visualStyle
+        }
         val effectiveSlides = flags.overrideBibleSlides
             ?: activeItem?.let { SlideCodec.decode(it.slidesJson) }
             ?: emptyList()
@@ -177,7 +184,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isAlertActive = flags.isAlertActive,
             activeMediaUri = mediaUri,
             activeMediaType = mediaCat,
-            displaySettings = settings
+            displaySettings = settings,
+            visualStyle = effectiveVisualStyle
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LivePresentationState())
 
@@ -340,10 +348,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Songs CRUD
-    fun saveSong(id: Long = 0L, title: String, artist: String, slides: List<String>) {
+    fun saveSong(
+        id: Long = 0L,
+        title: String,
+        artist: String,
+        slides: List<String>,
+        visualStyle: SongVisualStyle = SongVisualStyle()
+    ) {
         if (title.isBlank() || slides.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
-            repo.saveSong(id = id, title = title, artist = artist, slides = slides)
+            repo.saveSong(
+                id = id,
+                title = title,
+                artist = artist,
+                slides = slides,
+                visualStyle = visualStyle
+            )
             _statusBanner.value = if (id == 0L) "Lagu \"$title\" ditambahkan" else "Lagu \"$title\" diperbarui"
         }
     }

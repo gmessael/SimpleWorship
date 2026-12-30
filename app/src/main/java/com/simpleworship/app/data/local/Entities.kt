@@ -2,6 +2,7 @@ package com.simpleworship.app.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.simpleworship.app.data.model.SongVisualStyle
 
 @Entity(tableName = "songs")
 data class SongEntity(
@@ -10,6 +11,7 @@ data class SongEntity(
     val title: String,
     val artist: String,
     val slidesJson: String,
+    val styleJson: String = "{}", // <-- tambahan baru
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
@@ -23,9 +25,9 @@ data class SetlistItemEntity(
     val refId: Long = 0L,
     val title: String,
     val subtitle: String,
-    val slidesJson: String
+    val slidesJson: String,
+    val styleJson: String = "{}" // <-- tambahan baru (opsional tapi sangat disarankan)
 )
-
 @Entity(tableName = "media_items")
 data class MediaItemEntity(
     @PrimaryKey(autoGenerate = true)

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -71,6 +70,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.simpleworship.app.data.local.SongStyleCodec
+import com.simpleworship.app.data.model.MotionRegistry
+import com.simpleworship.app.data.model.SongVisualStyle
+import com.simpleworship.app.ui.components.SongStylePickerBottomSheet
 import com.simpleworship.app.data.local.MediaItemEntity
 import com.simpleworship.app.data.local.SetlistItemEntity
 import com.simpleworship.app.data.local.SlideCodec
@@ -97,7 +100,7 @@ import com.simpleworship.app.ui.theme.PlusJakartaFontFamily
 fun SongsScreen(
     songs: List<SongEntity>,
     onAddToSetlist: (SongEntity) -> Unit,
-    onSaveSong: (Long, String, String, List<String>) -> Unit,
+    onSaveSong: (Long, String, String, List<String>, SongVisualStyle) -> Unit,
     onDeleteSong: (SongEntity) -> Unit,
     modifier: Modifier = Modifier,
     onlineResults: List<OnlineSongResult> = emptyList(),
@@ -252,8 +255,8 @@ fun SongsScreen(
     if (showSongForm) {
         OliveSongFormDialog(
             initialSong = editingSong,
-            onSave = { id, title, artist, slides ->
-                onSaveSong(id, title, artist, slides)
+            onSave = { id, title, artist, slides, visualStyle ->
+                onSaveSong(id, title, artist, slides, visualStyle)
                 showSongForm = false
             },
             onDismiss = { showSongForm = false }
@@ -403,11 +406,9 @@ private fun SongsMobileLayout(
         Spacer(modifier = Modifier.height(10.dp))
 
         LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .navigationBarsPadding(),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = 104.dp)
+            contentPadding = PaddingValues(bottom = 24.dp)
         ) {
             if (isSearchingOnline || !onlineSearchError.isNullOrBlank() || onlineResults.isNotEmpty()) {
                 item(key = "online_search_section") {
@@ -1180,10 +1181,11 @@ private fun SetlistStatePillButton(
     }
 }
 
+
 @Composable
 private fun OliveSongFormDialog(
     initialSong: SongEntity?,
-    onSave: (Long, String, String, List<String>) -> Unit,
+    onSave: (Long, String, String, List<String>, SongVisualStyle) -> Unit,
     onDismiss: () -> Unit
 ) {
     var title by remember { mutableStateOf(initialSong?.title.orEmpty()) }
@@ -1193,8 +1195,15 @@ private fun OliveSongFormDialog(
             initialSong?.let { SlideCodec.decode(it.slidesJson).joinToString("\n\n") }.orEmpty()
         )
     }
+    var visualStyle by remember(initialSong) {
+        mutableStateOf(SongStyleCodec.decode(initialSong?.styleJson))
+    }
+    var showStylePicker by remember { mutableStateOf(false) }
 
     val splitPreview = remember(rawLyrics) { SlideCodec.autoSplitLyrics(rawLyrics) }
+    val activePresetLabel = remember(visualStyle.motion.presetId) {
+        MotionRegistry.byId(visualStyle.motion.presetId).label
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1250,6 +1259,40 @@ private fun OliveSongFormDialog(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                // Tombol Motion & Font Style
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(OliveSurfaceHigh)
+                        .border(1.dp, OliveOutlineVariant, RoundedCornerShape(16.dp))
+                        .clickable { showStylePicker = true }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "Motion & Font Style",
+                            color = OliveTextPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = activePresetLabel,
+                            color = OliveLimePrimary,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Text(
+                        text = "Atur",
+                        color = OliveLimePrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1293,7 +1336,7 @@ private fun OliveSongFormDialog(
                 onClick = {
                     val slides = SlideCodec.autoSplitLyrics(rawLyrics)
                     if (title.isNotBlank() && slides.isNotEmpty()) {
-                        onSave(initialSong?.id ?: 0L, title, artist, slides)
+                        onSave(initialSong?.id ?: 0L, title, artist, slides, visualStyle)
                     }
                 },
                 enabled = title.isNotBlank() && splitPreview.isNotEmpty(),
@@ -1316,6 +1359,18 @@ private fun OliveSongFormDialog(
             }
         }
     )
+
+    if (showStylePicker) {
+        SongStylePickerBottomSheet(
+            sampleLyric = splitPreview.firstOrNull().orEmpty(),
+            initialStyle = visualStyle,
+            onDismiss = { showStylePicker = false },
+            onApply = { selectedStyle ->
+                visualStyle = selectedStyle
+                showStylePicker = false
+            }
+        )
+    }
 }
 @Composable
 private fun SongsQuickAlertDialog(

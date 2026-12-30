@@ -16,7 +16,7 @@
                 <PanelState>
                   <option name="splitPanel">
                     <SplitPanelState>
-                      <option name="proportion" value="0.49714285135269165" />
+                      <option name="proportion" value="0.4443661868572235" />
                       <option name="firstComponent">
                         <PanelState>
                           <option name="displayId" value="0" />
@@ -25,6 +25,52 @@
                       <option name="secondComponent">
                         <PanelState>
                           <option name="displayId" value="1" />
+                        </PanelState>
+                      </option>
+                    </SplitPanelState>
+                  </option>
+                </PanelState>
+              </option>
+            </MultiDisplayState>
+          </value>
+        </entry>
+        <entry key="C:\Users\AM-5\.android\avd\Medium_Phone_3.avd">
+          <value>
+            <MultiDisplayState>
+              <option name="displayDescriptors">
+                <list>
+                  <display size="1080x2400" />
+                  <display displayId="1" size="720x1280" />
+                  <display displayId="2" size="720x1280" />
+                </list>
+              </option>
+              <option name="panelState">
+                <PanelState>
+                  <option name="splitPanel">
+                    <SplitPanelState>
+                      <option name="proportion" value="0.6890671849250793" />
+                      <option name="firstComponent">
+                        <PanelState>
+                          <option name="splitPanel">
+                            <SplitPanelState>
+                              <option name="proportion" value="0.5473071336746216" />
+                              <option name="firstComponent">
+                                <PanelState>
+                                  <option name="displayId" value="0" />
+                                </PanelState>
+                              </option>
+                              <option name="secondComponent">
+                                <PanelState>
+                                  <option name="displayId" value="1" />
+                                </PanelState>
+                              </option>
+                            </SplitPanelState>
+                          </option>
+                        </PanelState>
+                      </option>
+                      <option name="secondComponent">
+                        <PanelState>
+                          <option name="displayId" value="2" />
                         </PanelState>
                       </option>
                     </SplitPanelState>
