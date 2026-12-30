@@ -27,20 +27,57 @@ object StageHtmlTemplate {
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg);
+      background: #000;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
+
+    /* Audience Background Layers (hidden in Stage mode) */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    body.mode-audience .bg-layer { opacity: 1; }
+    .bg-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .bg-gradient {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+    .bg-dimmer {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
     .container {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       height: 100vh;
       width: 100vw;
       padding: 16px 24px 20px;
       background: var(--bg);
+      transition: background 0.25s ease;
     }
+    body.mode-audience .container {
+      background: transparent;
+    }
+
     .topbar {
       display: flex;
       align-items: center;
@@ -49,7 +86,16 @@ object StageHtmlTemplate {
       padding-bottom: 12px;
       border-bottom: 1px solid var(--divider);
       flex-shrink: 0;
+      transition: opacity 0.25s ease;
     }
+    body.mode-audience .topbar {
+      border-bottom-color: transparent;
+      opacity: 0.22;
+    }
+    body.mode-audience .topbar:hover {
+      opacity: 1;
+    }
+
     .sync-group {
       display: flex;
       flex-direction: column;
@@ -111,6 +157,7 @@ object StageHtmlTemplate {
       color: var(--on-accent);
       box-shadow: 0 0 12px rgba(183, 227, 82, 0.35);
     }
+
     .main {
       flex: 1;
       display: flex;
@@ -123,13 +170,15 @@ object StageHtmlTemplate {
       overflow: hidden;
     }
     .current-lyrics {
-      font-size: clamp(28px, 5.8vw, 64px);
+      font-size: clamp(28px, 5.8vw, 68px);
       font-weight: 800;
       line-height: 1.32;
-      color: var(--text);
+      color: #FFFFFF;
       white-space: pre-line;
-      max-width: 1000px;
-      transition: opacity 0.22s ease;
+      max-width: 1100px;
+    }
+    body.mode-audience .current-lyrics {
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
     }
     .status-note {
       font-size: clamp(16px, 2.4vw, 24px);
@@ -138,6 +187,7 @@ object StageHtmlTemplate {
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
+
     .next-section {
       width: 100%;
       max-width: 860px;
@@ -148,9 +198,7 @@ object StageHtmlTemplate {
       align-items: center;
       gap: 10px;
     }
-    .next-section.hidden {
-      display: none;
-    }
+    .next-section.hidden { display: none; }
     .next-label {
       font-size: 12px;
       font-weight: 700;
@@ -165,6 +213,7 @@ object StageHtmlTemplate {
       color: var(--muted);
       white-space: pre-line;
     }
+
     .alert-bar {
       display: none;
       width: 100%;
@@ -180,6 +229,7 @@ object StageHtmlTemplate {
       text-align: center;
     }
     .alert-bar.visible { display: block; }
+
     .footer {
       flex-shrink: 0;
       text-align: center;
@@ -188,9 +238,40 @@ object StageHtmlTemplate {
       color: var(--subtle);
       padding-top: 8px;
     }
+
+    /* Audience Motion Presets */
+    @keyframes animCartoonBeatUp {
+      0%   { opacity: 0; transform: translateY(42px) scaleX(0.82) scaleY(1.20); }
+      42%  { opacity: 1; transform: translateY(-12px) scaleX(1.14) scaleY(0.88); }
+      70%  { transform: translateY(0) scaleX(0.96) scaleY(1.05); }
+      100% { transform: translateY(0) scaleX(1) scaleY(1); }
+    }
+    @keyframes animPunchPop {
+      0%   { opacity: 0; transform: translateY(24px) scale(0.84); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes animSoftFade {
+      0%   { opacity: 0; transform: translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes animSlideLeft {
+      0%   { opacity: 0; transform: translateX(48px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .motion-cartoon-beat-up   { animation: animCartoonBeatUp 360ms ease-out both; }
+    .motion-punch-pop         { animation: animPunchPop 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .motion-soft-breath-fade  { animation: animSoftFade 800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .motion-kinetic-left      { animation: animSlideLeft 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   </style>
 </head>
-<body>
+<body class="mode-stage">
+  <div id="bgLayer" class="bg-layer">
+    <div id="bgGradient" class="bg-gradient"></div>
+    <img id="bgImage" class="bg-media" alt="" />
+    <video id="bgVideo" class="bg-media" autoplay loop muted playsinline></video>
+    <div id="bgDimmer" class="bg-dimmer"></div>
+  </div>
+
   <div class="container">
     <header class="topbar">
       <div class="sync-group">
@@ -222,12 +303,129 @@ object StageHtmlTemplate {
   <script>
     let currentMode = 'stage';
     let lastPayload = null;
+    let lastMediaKey = '';
+    let lastSlideKey = '';
+
+    const BUILTIN_GRADIENTS = {
+      'builtin://sunset_hands': 'radial-gradient(circle at 50% 45%, rgba(255,237,213,0.65), rgba(245,158,11,0.25) 45%, transparent 72%), linear-gradient(180deg, #1A0E2E 0%, #6B2737 40%, #D97706 75%, #1F1209 100%)',
+      'builtin://blue_motion': 'radial-gradient(circle at 72% 35%, rgba(56,189,248,0.45), transparent 60%), linear-gradient(135deg, #020617 0%, #0F172A 35%, #0369A1 75%, #0C4A6E 100%)',
+      'builtin://purple_ambient': 'radial-gradient(circle at 30% 40%, rgba(192,132,252,0.4), transparent 55%), linear-gradient(45deg, #0B0914 0%, #3B0764 40%, #7C3AED 75%, #1E103C 100%)',
+      'default': 'radial-gradient(circle at 50% 28%, rgba(253,230,138,0.4), transparent 50%), linear-gradient(180deg, #064E3B 0%, #0F766E 38%, #1E293B 75%, #090D16 100%)'
+    };
 
     function setMode(mode) {
       currentMode = mode;
+      document.body.classList.toggle('mode-audience', mode === 'audience');
+      document.body.classList.toggle('mode-stage', mode === 'stage');
       document.getElementById('btnAudience').classList.toggle('active', mode === 'audience');
       document.getElementById('btnStage').classList.toggle('active', mode === 'stage');
+      lastSlideKey = '';
       if (lastPayload) render(lastPayload);
+    }
+
+    function updateBackground(data) {
+      const bgGrad = document.getElementById('bgGradient');
+      const bgImg = document.getElementById('bgImage');
+      const bgVid = document.getElementById('bgVideo');
+      const bgDim = document.getElementById('bgDimmer');
+
+      if (currentMode !== 'audience' || data.isBlackScreen) {
+        bgGrad.style.display = 'none';
+        bgImg.style.display = 'none';
+        bgVid.style.display = 'none';
+        if (bgVid.src) bgVid.pause();
+        lastMediaKey = '';
+        return;
+      }
+
+      const alpha = typeof data.backgroundDimmer === 'number'
+        ? Math.min(0.92, Math.max(0, data.backgroundDimmer))
+        : 0.35;
+      bgDim.style.background = 'rgba(0, 0, 0, ' + alpha + ')';
+
+      const uri = data.activeMediaUri || 'builtin://sunset_hands';
+      const type = data.activeMediaType || 'BUILT_IN_GRADIENT';
+      const rev = data.mediaRevision || 0;
+      const mediaKey = type + '|' + uri + '|' + rev;
+
+      if (mediaKey === lastMediaKey) {
+        if (type === 'VIDEO' && bgVid.paused) {
+          bgVid.play().catch(() => {});
+        }
+        return;
+      }
+      lastMediaKey = mediaKey;
+
+      bgGrad.style.display = 'none';
+      bgImg.style.display = 'none';
+      bgVid.style.display = 'none';
+
+      if (uri.startsWith('builtin://') || type === 'BUILT_IN_GRADIENT') {
+        bgGrad.style.background = BUILTIN_GRADIENTS[uri] || BUILTIN_GRADIENTS['default'];
+        bgGrad.style.display = 'block';
+        bgVid.pause();
+        bgVid.removeAttribute('src');
+        bgVid.load();
+      }} else if (type === 'VIDEO') {
+        bgVid.src = '/media?r=' + encodeURIComponent(mediaKey);
+        bgVid.style.display = 'block';
+        bgVid.play().catch(() => {});
+      } else {
+        bgImg.src = '/media?r=' + encodeURIComponent(mediaKey);
+        bgImg.style.display = 'block';
+        bgVid.pause();
+        bgVid.removeAttribute('src');
+        bgVid.load();
+      }
+    }
+
+    function applyAudienceTypography(el, data, slideKey) {
+      if (currentMode !== 'audience') {
+        el.className = 'current-lyrics';
+        el.style.fontFamily = '';
+        el.style.fontWeight = '';
+        el.style.color = '#FFFFFF';
+        el.style.animationDuration = '';
+        return;
+      }
+
+      const style = data.visualStyle || {};
+      const fontId = (style.font && style.font.fontId) || 'jakarta-sans';
+      const fontMap = {
+        'jakarta-sans': '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        'dm-sans': '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        'serif-editorial': 'Georgia, "Times New Roman", serif',
+        'classic-hymn': 'Georgia, "Times New Roman", serif',
+        'mono-stage': '"JetBrains Mono", ui-monospace, monospace'
+      };
+      el.style.fontFamily = fontMap[fontId] || fontMap['jakarta-sans'];
+      el.style.fontWeight = (style.font && style.font.weight) || 800;
+      el.style.color = data.textColorHex || '#FFFFFF';
+
+      const presetId = (style.motion && style.motion.presetId) || 'none';
+      if (slideKey !== lastSlideKey) {
+        lastSlideKey = slideKey;
+        el.className = 'current-lyrics';
+        el.style.animationDuration = '';
+        if (presetId !== 'none' && data.currentText && !data.isClearText && !data.isBlackScreen) {
+          void el.offsetWidth;
+          const speed = Math.min(1.6, Math.max(0.6, (style.motion && style.motion.speed) || 1.0));
+          let cls = 'motion-punch-pop';
+          let baseMs = 340;
+          if (presetId.includes('cartoon') || presetId.includes('beat') || presetId.includes('bounce')) {
+            cls = 'motion-cartoon-beat-up';
+            baseMs = 360;
+          } else if (presetId.includes('soft') || presetId.includes('fade') || presetId.includes('breath') || style.motion?.category === 'WORSHIP') {
+            cls = 'motion-soft-breath-fade';
+            baseMs = 800;
+          } else if (presetId.includes('slide') || presetId.includes('left')) {
+            cls = 'motion-kinetic-left';
+            baseMs = 380;
+          }
+          el.classList.add(cls);
+          el.style.animationDuration = Math.round(baseMs / speed) + 'ms';
+        }
+      }
     }
 
     function render(data) {
@@ -240,6 +438,10 @@ object StageHtmlTemplate {
       const alertBar = document.getElementById('alertBar');
       const counterEl = document.getElementById('slideCounter');
 
+      updateBackground(data);
+
+      const slideKey = (data.songTitle || '') + '|' + (data.currentSlideIndex || 0) + '|' + (data.currentText || '') + '|' + data.isClearText + '|' + data.isBlackScreen;   
+
       if (data.isBlackScreen) {
         currentEl.innerHTML = currentMode === 'stage'
           ? '<span class="status-note">[ LAYAR HITAM ]</span>'
@@ -251,6 +453,8 @@ object StageHtmlTemplate {
       } else {
         currentEl.textContent = data.currentText || '';
       }
+
+      applyAudienceTypography(currentEl, data, slideKey);
 
       if (currentMode === 'audience') {
         nextSection.classList.add('hidden');
@@ -299,17 +503,6 @@ object StageHtmlTemplate {
         setTimeout(connectWebSocket, 1500);
       };
       ws.onerror = () => ws.close();
-    }
-
-    function connectSseFallback() {
-      if (!window.EventSource) return;
-      const es = new EventSource('/events');
-      es.onopen = () => setSyncOnline(true);
-      es.onmessage = (event) => {
-        try {
-          render(JSON.parse(event.data));
-        } catch (e) {}
-      };
     }
 
     fetch('/api/state')

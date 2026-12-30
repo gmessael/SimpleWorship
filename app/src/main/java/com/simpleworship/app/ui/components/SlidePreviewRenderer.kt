@@ -2,7 +2,6 @@ package com.simpleworship.app.ui.components
 
 import android.graphics.Typeface
 import android.net.Uri
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -64,11 +63,14 @@ import coil.compose.AsyncImage
 import coil.decode.VideoFrameDecoder
 import coil.request.ImageRequest
 import coil.request.videoFrameMillis
+import com.simpleworship.app.data.model.AnimatedLyricStage
 import com.simpleworship.app.data.model.DisplaySettings
 import com.simpleworship.app.data.model.FontStyleOption
 import com.simpleworship.app.data.model.LivePresentationState
 import com.simpleworship.app.data.model.MediaCategory
+import com.simpleworship.app.data.model.SongVisualStyle
 import com.simpleworship.app.data.model.TextPosition
+import com.simpleworship.app.ui.theme.FontRegistry
 import java.io.File
 
 @Composable
@@ -112,6 +114,7 @@ fun SlideOutputCanvas(
             // 3. Lyrics / Bible Verse Text
             val displayText = if (state.isClearText) "" else state.currentText
             val transitionMs = settings.transitionDurationMs.coerceAtLeast(0)
+            val slideKey = "${state.currentSetlistItemIndex}_${state.currentSlideIndex}_$displayText"
 
             val contentAlignment = when (settings.textPosition) {
                 TextPosition.CENTER -> Alignment.Center
@@ -144,22 +147,44 @@ fun SlideOutputCanvas(
                     ),
                 contentAlignment = contentAlignment
             ) {
-                Crossfade(
-                    targetState = displayText,
-                    animationSpec = tween(durationMillis = transitionMs),
-                    label = "slide_text_pure_crossfade"
-                ) { targetText ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (targetText.isNotBlank()) {
-                            StyledWorshipText(
-                                text = targetText,
-                                settings = settings,
-                                scaleFactor = previewScaleFactor
-                            )
+                if (state.visualStyle.motion.presetId == "none") {
+                    Crossfade(
+                        targetState = displayText,
+                        animationSpec = tween(durationMillis = transitionMs),
+                        label = "slide_text_pure_crossfade"
+                    ) { targetText ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (targetText.isNotBlank()) {
+                                StyledWorshipText(
+                                    text = targetText,
+                                    settings = settings,
+                                    visualStyle = state.visualStyle,
+                                    scaleFactor = previewScaleFactor
+                                )
+                            }
                         }
+                    }
+                } else {
+                    if (displayText.isNotBlank()) {
+                        val resolvedFont = remember(
+                            state.visualStyle.font.fontId,
+                            settings.fontStyle,
+                            settings.customFontPath
+                        ) {
+                            resolveFontFamily(settings, state.visualStyle)
+                        }
+                        AnimatedLyricStage(
+                            text = displayText,
+                            slideKey = slideKey,
+                            style = state.visualStyle,
+                            fontFamily = resolvedFont,
+                            fontSize = (settings.fontSizeSp.toFloat() * previewScaleFactor).coerceAtLeast(10f).sp,
+                            textColor = Color(settings.textColorHex.toInt()),
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
@@ -455,10 +480,11 @@ private fun createTexturePlayerView(context: android.content.Context): PlayerVie
 fun StyledWorshipText(
     text: String,
     settings: DisplaySettings,
+    visualStyle: SongVisualStyle = SongVisualStyle(),
     scaleFactor: Float = 1f
 ) {
-    val fontFamily = remember(settings.fontStyle, settings.customFontPath) {
-        resolveFontFamily(settings)
+    val fontFamily = remember(settings.fontStyle, settings.customFontPath, visualStyle.font.fontId) {
+        resolveFontFamily(settings, visualStyle)
     }
 
     val fontWeight = when (settings.fontStyle) {
@@ -596,7 +622,25 @@ private fun splitBibleReference(rawText: String): Pair<String, String?> {
     }
 }
 
-private fun resolveFontFamily(settings: DisplaySettings): FontFamily {
+private fun resolveFontFamily(
+    settings: DisplaySettings,
+    visualStyle: SongVisualStyle = SongVisualStyle()
+): FontFamily {
+    if (settings.fontStyle == FontStyleOption.CUSTOM_TTF) {
+        val path = settings.customFontPath
+        if (!path.isNullOrBlank()) {
+            val file = File(path)
+            if (file.exists()) {
+                val tf = runCatching { Typeface.createFromFile(file) }.getOrNull()
+                if (tf != null) return FontFamily(tf)
+            }
+        }
+    }
+
+    if (visualStyle.font.fontId.isNotBlank() && visualStyle.font.fontId != "jakarta-sans") {
+        return FontRegistry.byId(visualStyle.font.fontId).fontFamily
+    }
+
     return when (settings.fontStyle) {
         FontStyleOption.SANS_SERIF_BOLD -> FontFamily.SansSerif
         FontStyleOption.SERIF_CLASSIC -> FontFamily.Serif
@@ -606,16 +650,6 @@ private fun resolveFontFamily(settings: DisplaySettings): FontFamily {
             }.getOrNull()
             if (condensed != null) FontFamily(condensed) else FontFamily.SansSerif
         }
-        FontStyleOption.CUSTOM_TTF -> {
-            val path = settings.customFontPath
-            if (!path.isNullOrBlank()) {
-                val file = File(path)
-                if (file.exists()) {
-                    val tf = runCatching { Typeface.createFromFile(file) }.getOrNull()
-                    if (tf != null) return FontFamily(tf)
-                }
-            }
-            FontFamily.SansSerif
-        }
+        FontStyleOption.CUSTOM_TTF -> FontFamily.SansSerif
     }
 }

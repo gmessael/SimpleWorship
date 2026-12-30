@@ -39,7 +39,8 @@ data class DisplaySettings(
     val autoScaleText: Boolean = true,
     val transitionDurationMs: Int = 300,
     val setlistTitle: String = "Setlist Ibadah",
-    val activeBackgroundId: Long = 1L
+    val activeBackgroundId: Long = 1L,
+    val visualStyle: SongVisualStyle = SongVisualStyle()
 )
 
 data class LivePresentationState(
@@ -59,7 +60,8 @@ data class LivePresentationState(
     val activeMediaUri: String = "builtin://sunset_hands",
     val activeMediaType: MediaCategory = MediaCategory.BUILT_IN_GRADIENT,
     val displaySettings: DisplaySettings = DisplaySettings(),
-    val mediaRevision: Long = 0L
+    val mediaRevision: Long = 0L,
+    val visualStyle: SongVisualStyle = SongVisualStyle()
 ) {
     val currentText: String
         get() = slides.getOrNull(currentSlideIndex).orEmpty()

@@ -8,6 +8,8 @@ import com.simpleworship.app.data.local.SampleDataSeeder
 import com.simpleworship.app.data.local.SetlistItemEntity
 import com.simpleworship.app.data.local.SlideCodec
 import com.simpleworship.app.data.local.SongEntity
+import com.simpleworship.app.data.local.SongStyleCodec
+import com.simpleworship.app.data.model.SongVisualStyle
 import kotlinx.coroutines.flow.Flow
 
 class WorshipRepository(private val db: AppDatabase) {
@@ -23,13 +25,20 @@ class WorshipRepository(private val db: AppDatabase) {
     // Songs
     fun observeSongs(): Flow<List<SongEntity>> = songDao.observeAll()
 
-    suspend fun saveSong(id: Long = 0L, title: String, artist: String, slides: List<String>): Long {
+    suspend fun saveSong(
+        id: Long = 0L,
+        title: String,
+        artist: String,
+        slides: List<String>,
+        visualStyle: SongVisualStyle = SongVisualStyle()
+    ): Long {
         val now = System.currentTimeMillis()
         val entity = SongEntity(
             id = id,
             title = title.trim(),
             artist = artist.trim().ifBlank { "Anonim" },
             slidesJson = SlideCodec.encode(slides),
+            styleJson = SongStyleCodec.encode(visualStyle),
             createdAt = now,
             updatedAt = now
         )
@@ -59,7 +68,8 @@ class WorshipRepository(private val db: AppDatabase) {
                 refId = song.id,
                 title = song.title,
                 subtitle = song.artist,
-                slidesJson = song.slidesJson
+                slidesJson = song.slidesJson,
+                styleJson = song.styleJson
             )
         )
     }
@@ -95,11 +105,17 @@ class WorshipRepository(private val db: AppDatabase) {
         setlistDao.updateAll(remaining)
     }
 
-    suspend fun updateSetlistItemSlides(item: SetlistItemEntity, newTitle: String, slides: List<String>) {
+    suspend fun updateSetlistItemSlides(
+        item: SetlistItemEntity,
+        newTitle: String,
+        slides: List<String>,
+        visualStyle: SongVisualStyle? = null
+    ) {
         setlistDao.update(
             item.copy(
                 title = newTitle,
-                slidesJson = SlideCodec.encode(slides)
+                slidesJson = SlideCodec.encode(slides),
+                styleJson = if (visualStyle != null) SongStyleCodec.encode(visualStyle) else item.styleJson
             )
         )
     }
