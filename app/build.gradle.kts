@@ -27,13 +27,11 @@ android {
     }
 
     signingConfigs {
-        if (!releaseStoreFile.isNullOrBlank()) {
-            create("release") {
-                storeFile = file(releaseStoreFile)
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
+        create("release") {
+            storeFile = file(project.findProperty("RELEASE_STORE_FILE")?.toString() ?: "")
+            storePassword = project.findProperty("RELEASE_STORE_PASSWORD")?.toString() ?: ""
+            keyAlias = project.findProperty("RELEASE_KEY_ALIAS")?.toString() ?: ""
+            keyPassword = project.findProperty("RELEASE_KEY_PASSWORD")?.toString() ?: ""
         }
     }
 
